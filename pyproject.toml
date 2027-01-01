@@ -5,6 +5,7 @@ description = "Sync Withings weight measurements to Garmin, TrainerRoad, and Zwi
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
+    "httpx2>=2.18.0",
     "keyring>=25.7.0",
     "zpdatafetch>=2.5.0",
 ]
