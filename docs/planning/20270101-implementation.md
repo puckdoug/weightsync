@@ -52,6 +52,8 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 - [x] Docs: Update `README.md` with Zwift sync (`ZWIFT_RIDER_ID`), `--dry-run`, destination subsets, and exit codes.
 
 ### [Phase 6: GitHub Actions & Documentation](20270101-p6-github-actions.md)
+- [x] Red: Test GitHub environment secret updates and safe token persistence.
+- [ ] Green: Implement GitHub environment secret updates and fail-safe token persistence.
 - [ ] Add `.github/workflows/ci.yml` and `.github/workflows/sync.yml`.
 - [ ] Docs: Update `README.md` with GitHub Actions workflow setup, triggers, and final accuracy review.
 

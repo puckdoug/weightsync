@@ -4,8 +4,10 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 
 ## Checklist
 
-- [ ] Red: If GitHub Secret auto-update is enabled, write unit tests in `tests/test_credentials.py` for the GitHub Secrets API updater (NaCl sealed-box encryption + PUT request via `httpx2.MockTransport`).
-- [ ] Green: Implement optional GitHub Secret updater (if confirmed) and wire into `resolve_store()`.
+- [x] Red: Test GitHub environment secret updates and safe token persistence with mocked APIs.
+- [ ] Green: Implement GitHub environment secret updater, fail-safe refresh persistence, and Actions configuration.
+
+Decision: Use a dedicated `weightsync` GitHub environment for rotating `WITHINGS_REFRESH_TOKEN` and `GARMIN_TOKENS`. A fine-grained PAT (`GH_SECRET_TOKEN`) requires repository Environments: write. Environment secrets are read when the job starts, unlike repository secrets, which are read when queued. Serialize sync jobs and persist the refresh token before using the new access token. Independent local or external clients must not share this authorization concurrently.
 - [ ] Add `.github/workflows/sync.yml` for scheduled and manual (`workflow_dispatch`) sync runs.
 - [ ] Add `.github/workflows/ci.yml` to run `uv run pytest` and `uv run ruff check` on pushes and PRs.
 - [ ] Docs: Update `README.md` with GitHub Actions workflow setup, triggers, and a final review against the implemented CLI.
