@@ -49,7 +49,7 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 - [x] Green: Implement `src/weightsync/zwift.py` using `zdatafetch.auth.ZwiftAuth` and `httpx2`.
 - [x] Red: Add multi-destination orchestration and CLI tests (all destinations, subsets, `--dry-run`, partial failures, exit codes, and safe debug logging).
 - [x] Green: Complete `src/weightsync/sync.py` and CLI; verify `pytest`, `ruff`, and `ty` pass.
-- [ ] Docs: Update `README.md` with Zwift sync (`ZWIFT_RIDER_ID`), `--dry-run`, destination subsets, and exit codes.
+- [x] Docs: Update `README.md` with Zwift sync (`ZWIFT_RIDER_ID`), `--dry-run`, destination subsets, and exit codes.
 
 ### [Phase 6: GitHub Actions & Documentation](20270101-p6-github-actions.md)
 - [ ] Add `.github/workflows/ci.yml` and `.github/workflows/sync.yml`.

@@ -2,7 +2,7 @@
 
 WeightSync fetches weight measurements from Withings and sends them to Garmin, TrainerRoad, and Zwift. It is designed to run locally or unattended from GitHub Actions.
 
-This is a new implementation, not a port of the `withings-sync/load.sh` proof of concept. The CLI, package layout, test harness, credential management (`config`, keychain, and GitHub environment backends), Withings fetch/display, Garmin upload, and TrainerRoad update are implemented; Zwift and the GitHub Actions workflow are next.
+This is a new implementation, not a port of the `withings-sync/load.sh` proof of concept. Withings fetching and Garmin, TrainerRoad, and Zwift updates are implemented. The GitHub Actions workflow is not yet implemented.
 
 ## Command line
 
@@ -13,15 +13,18 @@ With Python 3.15 or later and `uv`, run `uv run weightsync --help` from the repo
 | `weightsync config` | Prompt for and save credentials to the local system keyring (all services), or verify env vars in GitHub mode. |
 | `weightsync config garmin zwift` | Configure or verify only the listed services (`withings`, `garmin`, `trainerroad`, `zwift`). |
 | `weightsync config --print` | Print stored credentials for all services (or a subset, e.g. `weightsync config --print garmin`). |
-| `weightsync sync` | Fetch Withings weight measurements, display them, and upload to configured destinations (Garmin and TrainerRoad implemented; Zwift coming in Phase 5). |
-| `weightsync sync screen` | Explicitly fetch Withings weight measurements and print them to stdout. |
-| `weightsync sync --days 14` | Fetch the last 14 days of Withings measurements (default: `7`). |
-| `weightsync sync garmin` | Fetch Withings measurements and upload weight/body composition records to Garmin Connect. |
-| `weightsync sync trainerroad` | Push the latest Withings weight to TrainerRoad. |
-| `weightsync sync zwift` | Zwift upload not implemented yet (reports `SKIPPED`). |
-| `weightsync sync zwift garmin` | Upload to Garmin; Zwift reports `SKIPPED`. |
+| `weightsync sync` | Display measurements and update Garmin, TrainerRoad, and Zwift. |
+| `weightsync sync screen` | Display measurements without updating destinations. |
+| `weightsync sync --days 14` | Fetch the last 14 days of measurements (default: `7`). |
+| `weightsync sync --dry-run zwift` | Display measurements without updating any destination. |
+| `weightsync sync garmin` | Upload weight and body composition records to Garmin Connect. |
+| `weightsync sync trainerroad` | Update TrainerRoad with the latest weight. |
+| `weightsync sync zwift` | Update Zwift with the latest weight. |
+| `weightsync sync zwift garmin` | Update Zwift and Garmin. |
 
-List any combination of `garmin`, `trainerroad`, `zwift`, and `screen` after `sync`. Until Phase 5 is implemented, Zwift prints `SKIPPED - not implemented yet`.
+List any combination of `garmin`, `trainerroad`, `zwift`, and `screen` after `sync`. Selected destinations run in the order listed; duplicates run once. Without a selection, all three services run and the measurements are displayed. `screen` can be combined with services to display measurements as well as update those services.
+
+`--dry-run` never updates a destination, but it still fetches Withings data and refreshes its tokens. A destination failure is reported without stopping the other destinations; the command exits with status `1` if any destination fails and `0` if all succeed or there are no measurements.
 
 Global options go before the command, for example `weightsync -vv --github config trainerroad`:
 
@@ -85,7 +88,9 @@ Withings API endpoint: `https://wbsapi.withings.net` (Public / EU Medical Cloud)
 3. Open the URL, authorize access, and paste either the authorization code or the full redirected callback URL back into the prompt within 30 seconds.
 4. `weightsync` exchanges the code for `access_token`, `refresh_token`, and `user_id`, and stores them in the keyring. Each `sync` run refreshes tokens and persists the rotated `refresh_token`.
 
-Run `uv run weightsync sync --days 7` to fetch and print recent Withings measurements (`Date (UTC)`, `Weight (kg)`, `Fat (%)`, `Muscle (kg)`, `Bone (kg)`, `Hydration (%)`, `BMI`).
+Run `uv run weightsync sync screen --days 7` to fetch and print recent Withings measurements (`Date (UTC)`, `Weight (kg)`, `Fat (%)`, `Muscle (kg)`, `Bone (kg)`, `Hydration (%)`, `BMI`).
+
+In GitHub/environment mode, rotated Withings tokens are held only for the current run; they are not saved back to GitHub Secrets. Do not rely on unattended runs until token persistence is implemented.
 
 ### Garmin Connect sync
 
@@ -104,6 +109,14 @@ TrainerRoad updates only the **latest** weight measurement using TrainerRoad's w
 2. Run `uv run weightsync sync trainerroad`.
 3. Metric profiles update `weightKg` rounded to 1 decimal place; imperial profiles (`Units: "mph"`) convert kg to lbs (`kg / 0.45359237`, rounded to 1 decimal place) before writing.
 4. Writes are skipped when the profile already matches (within `0.05`). After each PUT, WeightSync re-reads the profile to verify the update (tolerance `0.1`) and always logs out on exit.
+
+### Zwift sync
+
+1. Run `uv run weightsync config zwift` and enter your Zwift username, password, and numeric **Zwift rider ID** (not a ZwiftPower ID). GitHub mode uses `ZWIFT_USERNAME`, `ZWIFT_PASSWORD`, and `ZWIFT_RIDER_ID`.
+2. Run `uv run weightsync sync zwift`. WeightSync checks the signed-in profile ID and uses the latest Withings weight in the selected window.
+3. Weights must be between 30 and 300 kg. If the weight already matches, no update is sent. Otherwise WeightSync sends one update and reads the profile again to verify it. If verification fails, check Zwift before retrying.
+
+Zwift uses an unofficial profile API, which may change without notice.
 
 ## Project layout
 
