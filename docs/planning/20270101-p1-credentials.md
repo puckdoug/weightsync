@@ -12,7 +12,7 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 
 ### P1.1: Dump Credentials (`weightsync config --print`)
 - [x] Red: Write unit and CLI tests for `print_credentials()` and `weightsync config --print [service ...]` in `tests/test_credentials.py` and `tests/test_cli.py`.
-- [ ] Green: Implement `print_credentials()` in `src/weightsync/credentials.py` and wire `--print` into `config` subcommand in `src/weightsync/cli.py`; verify `uv run pytest`, `uv run ruff check`, and `uv run ty check` pass.
+- [x] Green: Implement `print_credentials()` in `src/weightsync/credentials.py` and wire `--print` into `config` subcommand in `src/weightsync/cli.py`; verify `uv run pytest`, `uv run ruff check`, and `uv run ty check` pass.
 - [ ] Docs: Update `README.md` with `weightsync config --print` usage and examples.
 
 ## Requirements

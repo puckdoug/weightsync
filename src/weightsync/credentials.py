@@ -403,3 +403,24 @@ def check_credentials(
         else:
             print(f"{service}: OK", file=target_out)
     return 0 if all_ok else 1
+
+
+def print_credentials(
+    store: CredentialStore,
+    services: Sequence[str] | None = None,
+    *,
+    out: TextIO | None = None,
+) -> int:
+    """Print stored credentials for selected services."""
+    target_out = sys.stdout if out is None else out
+    selected = _normalize_services(services)
+    for service in selected:
+        specs = [s for s in _SPECS if s.service == service]
+        for spec in specs:
+            label = store.label(spec.key)
+            value = store.get(spec.key)
+            if value is None:
+                print(f"# {label} (not set)", file=target_out)
+            else:
+                print(f"{label}={value}", file=target_out)
+    return 0

@@ -9,6 +9,7 @@ from weightsync.credentials import (
     SERVICES,
     check_credentials,
     configure_keychain,
+    print_credentials,
     resolve_store,
 )
 
@@ -50,6 +51,12 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     config = commands.add_parser("config", help="configure or verify credentials")
     config.add_argument(
+        "--print",
+        dest="print_values",
+        action="store_true",
+        help="print stored credentials for selected services",
+    )
+    config.add_argument(
         "services",
         nargs="*",
         choices=SERVICES,
@@ -88,6 +95,8 @@ def main(argv: list[str] | None = None) -> int:
     logging.debug("Using credential backend: %s", store.name)
 
     if args.command == "config":
+        if args.print_values:
+            return print_credentials(store, args.services)
         if store.name == "github":
             return check_credentials(store, args.services)
         return configure_keychain(store, args.services)
