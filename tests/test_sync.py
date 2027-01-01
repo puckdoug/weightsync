@@ -8,6 +8,7 @@ from weightsync.models import SyncResult, WeightMeasurement
 from weightsync.sync import run_sync
 from weightsync.trainerroad import TrainerRoadError
 from weightsync.withings import WithingsError
+from weightsync.zwift import ZwiftError
 
 
 class DummyStore:
@@ -271,3 +272,85 @@ def test_sync_trainerroad_error_isolated() -> None:
 
     assert status == 1
     assert "trainerroad: FAILED - TrainerRoad login failed (HTTP 403)" in out.getvalue()
+
+
+def test_default_runs_all_destinations_in_order() -> None:
+    from weightsync.sync import DEFAULT_HANDLERS
+
+    assert list(DEFAULT_HANDLERS) == ["garmin", "trainerroad", "zwift"]
+    calls: list[str] = []
+    measurement = WeightMeasurement(timestamp=datetime(2027, 1, 1, tzinfo=UTC), weight_kg=75)
+
+    def make_handler(name: str):
+        def handler(_store: object, _data: Sequence[WeightMeasurement]) -> SyncResult:
+            calls.append(name)
+            return SyncResult(destination=name, ok=True, message="ok")
+        return handler
+
+    handlers = {name: make_handler(name) for name in DEFAULT_HANDLERS}
+    out = io.StringIO()
+    status = run_sync(DummyStore(), (), withings_factory=lambda _: FakeWithingsClient([measurement]),
+                      destination_handlers=handlers, out=out)
+    assert status == 0
+    assert calls == ["garmin", "trainerroad", "zwift"]
+    assert "Date (UTC)" in out.getvalue()
+
+
+def test_subset_preserves_order_deduplicates_and_excludes_screen_handler() -> None:
+    calls: list[str] = []
+    measurement = WeightMeasurement(timestamp=datetime(2027, 1, 1, tzinfo=UTC), weight_kg=75)
+
+    def make_handler(name: str):
+        def handler(_store: object, _data: Sequence[WeightMeasurement]) -> SyncResult:
+            calls.append(name)
+            return SyncResult(destination=name, ok=True, message="ok")
+        return handler
+
+    handlers = {name: make_handler(name) for name in ("garmin", "trainerroad", "zwift")}
+    out = io.StringIO()
+    status = run_sync(DummyStore(), ("zwift", "screen", "garmin", "zwift"),
+                      withings_factory=lambda _: FakeWithingsClient([measurement]),
+                      destination_handlers=handlers, out=out)
+    assert status == 0
+    assert calls == ["zwift", "garmin"]
+    assert "Date (UTC)" in out.getvalue()
+
+
+def test_dry_run_displays_data_without_calling_destinations() -> None:
+    measurement = WeightMeasurement(timestamp=datetime(2027, 1, 1, tzinfo=UTC), weight_kg=75)
+    calls: list[str] = []
+
+    def handler(_store: object, _data: Sequence[WeightMeasurement]) -> SyncResult:
+        calls.append("zwift")
+        return SyncResult(destination="zwift", ok=True, message="ok")
+
+    out = io.StringIO()
+    status = run_sync(DummyStore(), ("zwift",), dry_run=True,
+                      withings_factory=lambda _: FakeWithingsClient([measurement]),
+                      destination_handlers={"zwift": handler}, out=out)
+    assert status == 0
+    assert calls == []
+    assert "Date (UTC)" in out.getvalue()
+
+
+def test_partial_failure_continues_and_reports_nonzero() -> None:
+    calls: list[str] = []
+    measurement = WeightMeasurement(timestamp=datetime(2027, 1, 1, tzinfo=UTC), weight_kg=75)
+
+    def failure(_store: object, _data: Sequence[WeightMeasurement]) -> SyncResult:
+        calls.append("zwift")
+        raise ZwiftError("sign-in failed")
+
+    def success(_store: object, _data: Sequence[WeightMeasurement]) -> SyncResult:
+        calls.append("garmin")
+        return SyncResult(destination="garmin", ok=True, message="ok")
+
+    out = io.StringIO()
+    status = run_sync(DummyStore(), ("zwift", "garmin"),
+                      withings_factory=lambda _: FakeWithingsClient([measurement]),
+                      destination_handlers={"zwift": failure, "garmin": success}, out=out)
+    assert status == 1
+    assert calls == ["zwift", "garmin"]
+    assert "zwift: FAILED - sign-in failed" in out.getvalue()
+    assert "garmin: OK - ok" in out.getvalue()
+

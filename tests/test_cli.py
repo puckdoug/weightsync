@@ -24,6 +24,8 @@ def test_help_flags(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None
     assert "usage:" in out
     if argv in (["-h"], ["--help"], ["config", "--help"]):
         assert "--print" in out
+    if argv in (["-h"], ["--help"], ["sync", "-h"]):
+        assert "--dry-run" in out
 
 
 @pytest.mark.parametrize("flag", ["-V", "--version"])
@@ -104,6 +106,26 @@ def test_sync_displays_withings_table(
     screen_out = capsys.readouterr().out
     assert "Date (UTC)" in screen_out
     assert "75.40" in screen_out
+
+
+def test_dry_run_cli_passes_selection_and_exit_status(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[list[str], int, bool]] = []
+
+    def fake_sync(_store: object, destinations: list[str], *, days: int, dry_run: bool) -> int:
+        calls.append((destinations, days, dry_run))
+        return 1
+
+    monkeypatch.setattr("weightsync.cli.run_sync", fake_sync)
+    assert main(["--github", "sync", "--days", "3", "--dry-run", "zwift"]) == 1
+    assert calls == [(["zwift"], 3, True)]
+
+
+def test_debug_limits_http_transport_logs(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("httpcore2", "httpx2"):
+        monkeypatch.setattr(logging.getLogger(name), "level", logging.NOTSET)
+    configure_logging(2, False)
+    for name in ("httpcore2", "httpx2"):
+        assert logging.getLogger(name).getEffectiveLevel() >= logging.WARNING
 
 
 @pytest.mark.parametrize("bad_days", ["0", "-1", "abc"])
