@@ -15,7 +15,7 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 - [x] Red: Write unit tests in `tests/test_credentials.py` for backend auto-detection (`GITHUB_ACTIONS=true` vs local), `--github`/`--keychain` overrides, `KeyringStore`, `EnvSecretStore`, secret redaction, and missing-credential errors.
 - [x] Green: Implement `src/weightsync/credentials.py`.
 - [x] Red: Write CLI tests in `tests/test_cli.py` for `--github`, `--keychain` (mutually exclusive), and `weightsync config [service ...]`.
-- [ ] Green: Wire `--github`, `--keychain`, and `weightsync config` into `src/weightsync/cli.py`; verify `pytest`, `ruff`, and `ty` pass.
+- [x] Green: Wire `--github`, `--keychain`, and `weightsync config` into `src/weightsync/cli.py`; verify `pytest`, `ruff`, and `ty` pass.
 - [ ] Docs: Update `README.md` with credential backends, `--github`/`--keychain`, `weightsync config`, keyring keys, and env vars.
 
 ### [Phase 2: Fetch from Withings (Display Only)](20270101-p2-withings.md)

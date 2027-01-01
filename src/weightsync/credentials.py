@@ -353,11 +353,15 @@ def configure_keychain(
     store: CredentialStore,
     services: Sequence[str] | None = None,
     *,
-    input_fn: Callable[[str], str] = input,
-    secret_fn: Callable[[str], str] = getpass,
-    out: TextIO = sys.stdout,
+    input_fn: Callable[[str], str] | None = None,
+    secret_fn: Callable[[str], str] | None = None,
+    out: TextIO | None = None,
 ) -> int:
     """Interactively prompt for and save credentials to a writable store."""
+    prompt_input = input if input_fn is None else input_fn
+    prompt_secret = getpass if secret_fn is None else secret_fn
+    target_out = sys.stdout if out is None else out
+
     selected = _normalize_services(services)
     for service in selected:
         specs = [s for s in _SPECS if s.service == service and s.interactive]
@@ -365,17 +369,17 @@ def configure_keychain(
             existing = store.get(spec.key)
             suffix = " [configured]" if existing is not None else ""
             prompt = f"{spec.prompt}{suffix}: "
-            entered = (secret_fn(prompt) if spec.secret else input_fn(prompt)).strip()
+            entered = (prompt_secret(prompt) if spec.secret else prompt_input(prompt)).strip()
             if not entered:
                 continue
             if spec.key == "zwift.rider_id":
                 try:
                     _parse_positive_int(entered, store.label(spec.key))
                 except CredentialError as exc:
-                    print(f"Error: {exc}", file=out)
+                    print(f"Error: {exc}", file=target_out)
                     return 1
             store.set(spec.key, entered)
-        print(f"{service}: configured", file=out)
+        print(f"{service}: configured", file=target_out)
     return 0
 
 
@@ -383,9 +387,10 @@ def check_credentials(
     store: CredentialStore,
     services: Sequence[str] | None = None,
     *,
-    out: TextIO = sys.stdout,
+    out: TextIO | None = None,
 ) -> int:
     """Validate credentials for selected services without printing secret values."""
+    target_out = sys.stdout if out is None else out
     selected = _normalize_services(services)
     all_ok = True
     for service in selected:
@@ -394,7 +399,7 @@ def check_credentials(
             loader(store)
         except CredentialError as exc:
             all_ok = False
-            print(f"{service}: MISSING - {exc}", file=out)
+            print(f"{service}: MISSING - {exc}", file=target_out)
         else:
-            print(f"{service}: OK", file=out)
+            print(f"{service}: OK", file=target_out)
     return 0 if all_ok else 1

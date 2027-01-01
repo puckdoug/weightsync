@@ -2,7 +2,15 @@ import argparse
 import logging
 import sys
 
+import keyring
+
 from weightsync import __version__
+from weightsync.credentials import (
+    SERVICES,
+    check_credentials,
+    configure_keychain,
+    resolve_store,
+)
 
 DESTINATIONS = ("garmin", "trainerroad", "zwift")
 
@@ -27,8 +35,27 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--debug", action="store_true", help="enable debug logging")
 
+    backend = parser.add_mutually_exclusive_group()
+    backend.add_argument(
+        "--github",
+        action="store_true",
+        help="read credentials from GitHub Secrets / environment variables",
+    )
+    backend.add_argument(
+        "--keychain",
+        action="store_true",
+        help="read credentials from the local system keyring",
+    )
+
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("config", help="set up credentials in the local keyring")
+    config = commands.add_parser("config", help="configure or verify credentials")
+    config.add_argument(
+        "services",
+        nargs="*",
+        choices=SERVICES,
+        help="services to configure or verify (default: all)",
+    )
+
     sync = commands.add_parser("sync", help="sync weight measurements to selected destinations")
     sync.add_argument(
         "destinations",
@@ -52,6 +79,18 @@ def configure_logging(verbose: int, debug: bool) -> int:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     configure_logging(args.verbose, args.debug)
+
+    store = resolve_store(
+        force_github=args.github,
+        force_keychain=args.keychain,
+        keyring_backend=keyring,
+    )
+    logging.debug("Using credential backend: %s", store.name)
+
+    if args.command == "config":
+        if store.name == "github":
+            return check_credentials(store, args.services)
+        return configure_keychain(store, args.services)
 
     if args.command == "sync":
         logging.info("Selected destinations: %s", ", ".join(args.destinations or DESTINATIONS))
