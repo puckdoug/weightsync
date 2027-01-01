@@ -44,7 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
             "  weightsync config                 configure credentials (or verify with --github)\n"
             "  weightsync config --print         print stored credentials\n"
             "  weightsync config --print garmin  print credentials for selected services\n"
-            "  weightsync sync                   fetch and display Withings measurements\n"
+            "  weightsync sync                   display and update all destinations\n"
             "  weightsync sync screen            explicitly output measurements to screen\n"
             "  weightsync sync --days 14         fetch the last 14 days\n"
             "  weightsync sync --dry-run         display without updating destinations\n"

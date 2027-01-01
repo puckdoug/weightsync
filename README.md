@@ -116,7 +116,7 @@ TrainerRoad updates only the **latest** weight measurement using TrainerRoad's w
 2. Run `uv run weightsync sync zwift`. WeightSync checks the signed-in profile ID and uses the latest Withings weight in the selected window.
 3. Weights must be between 30 and 300 kg. If the weight already matches, no update is sent. Otherwise WeightSync sends one update and reads the profile again to verify it. If verification fails, check Zwift before retrying.
 
-Zwift uses an unofficial profile API, which may change without notice.
+Zwift uses an unofficial profile API, which may change without notice. Updates send the full profile: changes made in Zwift between the profile read and write could be overwritten. Avoid editing the profile during a sync.
 
 ## Project layout
 
