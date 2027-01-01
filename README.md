@@ -2,7 +2,7 @@
 
 WeightSync fetches weight measurements from Withings and sends them to Garmin, TrainerRoad, and Zwift. It is designed to run locally or unattended from GitHub Actions.
 
-This is a new implementation, not a port of the `withings-sync/load.sh` proof of concept. The CLI, package layout, test harness, and credential management (`config`, keychain, and GitHub environment backends) are implemented; service sync integrations and the GitHub Actions workflow are next.
+This is a new implementation, not a port of the `withings-sync/load.sh` proof of concept. The CLI, package layout, test harness, credential management (`config`, keychain, and GitHub environment backends), and Withings fetch/display are implemented; Garmin, TrainerRoad, and Zwift uploads and the GitHub Actions workflow are next.
 
 ## Command line
 
@@ -13,13 +13,15 @@ With Python 3.15 or later and `uv`, run `uv run weightsync --help` from the repo
 | `weightsync config` | Prompt for and save credentials to the local system keyring (all services), or verify env vars in GitHub mode. |
 | `weightsync config garmin zwift` | Configure or verify only the listed services (`withings`, `garmin`, `trainerroad`, `zwift`). |
 | `weightsync config --print` | Print stored credentials for all services (or a subset, e.g. `weightsync config --print garmin`). |
-| `weightsync sync` | Sync Withings weight measurements to all three destinations (not implemented yet). |
-| `weightsync sync trainerroad` | Sync only to TrainerRoad (not implemented yet). |
-| `weightsync sync zwift` | Sync only to Zwift (not implemented yet). |
-| `weightsync sync garmin` | Sync only to Garmin (not implemented yet). |
-| `weightsync sync zwift garmin` | Sync to Zwift and Garmin (not implemented yet). |
+| `weightsync sync` | Fetch Withings weight measurements and display them (destination uploads coming in Phases 3–5). |
+| `weightsync sync screen` | Explicitly fetch Withings weight measurements and print them to stdout. |
+| `weightsync sync --days 14` | Fetch the last 14 days of Withings measurements (default: `7`). |
+| `weightsync sync trainerroad` | Fetch and display Withings data; TrainerRoad upload not implemented yet. |
+| `weightsync sync zwift` | Fetch and display Withings data; Zwift upload not implemented yet. |
+| `weightsync sync garmin` | Fetch and display Withings data; Garmin upload not implemented yet. |
+| `weightsync sync zwift garmin` | Fetch and display Withings data; uploads not implemented yet. |
 
-List any combination of `garmin`, `trainerroad`, and `zwift` after `sync`. Until Phase 2–5 integrations are implemented, `sync` reports that it is unavailable and exits with a nonzero status.
+List any combination of `garmin`, `trainerroad`, `zwift`, and `screen` after `sync`. Until Phases 3–5 are implemented, `sync` fetches from Withings and prints the measurement table to stdout.
 
 Global options go before the command, for example `weightsync -vv --github config trainerroad`:
 
@@ -75,6 +77,15 @@ Configured keys print as `<label>=<value>` (keyring key locally, env var name in
 | Zwift | `zwift.rider_id` | `ZWIFT_RIDER_ID` | Positive integer |
 
 Withings API endpoint: `https://wbsapi.withings.net` (Public / EU Medical Cloud).
+
+### Withings OAuth setup
+
+1. Run `uv run weightsync config withings` in local keychain mode and enter your `client_id`, `client_secret`, and `callback_url` (`https://puckdoug.github.io/weightsync/callback.html`).
+2. When `withings.refresh_token` is not set, `config withings` prints the Withings authorization URL.
+3. Open the URL, authorize access, and paste either the authorization code or the full redirected callback URL back into the prompt within 30 seconds.
+4. `weightsync` exchanges the code for `access_token`, `refresh_token`, and `user_id`, and stores them in the keyring. Each `sync` run refreshes tokens and persists the rotated `refresh_token`.
+
+Run `uv run weightsync sync --days 7` to fetch and print recent Withings measurements (`Date (UTC)`, `Weight (kg)`, `Fat (%)`, `Muscle (kg)`, `Bone (kg)`, `Hydration (%)`, `BMI`).
 
 ## Project layout
 

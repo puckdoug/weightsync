@@ -491,6 +491,7 @@ name = "weightsync"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "httpx2" },
     { name = "keyring" },
     { name = "zpdatafetch" },
 ]
@@ -504,6 +505,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "httpx2", specifier = ">=2.18.0" },
     { name = "keyring", specifier = ">=25.7.0" },
     { name = "zpdatafetch", specifier = ">=2.5.0" },
 ]
