@@ -10,7 +10,7 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 - [x] Green: Add scheduled/manual sync and CI workflows.
 - [x] Docs: Update `README.md` with setup, operation, security, and recovery.
 - [x] Red: Test twice-daily Central European scheduling and all three default destinations.
-- [ ] Green: Schedule and document twice-daily sync.
+- [x] Green: Schedule and document twice-daily sync.
 
 ## Token persistence
 
@@ -23,7 +23,7 @@ The updater preflights the environment public key, uses PyNaCl's sealed box to e
 ## Workflows
 
 - `ci.yml`: push and pull request; read-only checkout, pinned actions, locked dependencies, Ruff, ty, and pytest. No secrets.
-- `sync.yml`: daily 13:00 UTC and manual dispatch, main branch only; validated `days` and space-separated destinations; empty destinations select all services. Uses environment `weightsync` and a non-cancelling concurrency group. The PAT and service secrets are available only to the sync step.
+- `sync.yml`: midnight and noon every day in `Europe/Berlin` (CET/CEST), plus manual dispatch, main branch only; validated `days` and space-separated destinations; empty destinations select Garmin, TrainerRoad, and Zwift. Uses environment `weightsync` and a non-cancelling concurrency group. The PAT and service secrets are available only to the sync step. GitHub may delay or drop scheduled runs and disables schedules in public repositories after 60 days of inactivity; two attempts do not guarantee a daily sync.
 - `--dry-run` still refreshes Withings credentials. GitHub runs require the updater even for screen-only or dry-run operations.
 
 ## Verification

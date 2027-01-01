@@ -120,7 +120,9 @@ Zwift uses an unofficial profile API, which may change without notice. Updates s
 
 ## GitHub Actions setup
 
-The sync workflow runs daily at 13:00 UTC and can be started from **Actions → Sync weight → Run workflow** on `main`. The optional inputs are `days` (default 7) and space-separated destinations (blank means all). CI runs tests, Ruff, and ty on pushes and pull requests.
+The sync workflow runs twice daily at midnight and noon Central European time (`Europe/Berlin`, including daylight saving time), targeting Garmin, TrainerRoad, and Zwift. It can also be started from **Actions → Sync weight → Run workflow** on `main`. The optional inputs are `days` (default 7) and space-separated destinations (blank means all). CI runs tests, Ruff, and ty on pushes and pull requests.
+
+GitHub may delay or drop scheduled runs, especially at the start of the hour, and disables scheduled workflows in public repositories after 60 days without repository activity. Two scheduled attempts improve coverage but do not guarantee a daily sync; check Actions for failures.
 
 1. In repository **Settings → Environments**, create an environment named `weightsync`. Configure protection rules so the job can run without manual approval if unattended operation is desired.
 2. Create a fine-grained personal access token limited to this repository with **Environments: read and write** permission. The built-in `GITHUB_TOKEN` cannot update environment secrets. Add it as the `GH_SECRET_TOKEN` environment secret. This token can manage environment settings and secrets; keep it private and rotate it before expiry.
