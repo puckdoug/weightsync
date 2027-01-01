@@ -34,14 +34,29 @@ If the token is missing, expired, revoked, or no longer works, reauthorize and h
 ## 2. Create the GitHub environment and PAT
 
 1. In `puckdoug/weightsync`, open **Settings → Environments → New environment** and create an environment named exactly `weightsync`. The workflow references this name. Do not require an approval for every run if it must run unattended; check any branch restrictions allow `main`.
-2. Under your GitHub account's **Settings → Developer settings → Personal access tokens → Fine-grained tokens**, create a token limited to the `puckdoug/weightsync` repository. Grant **Repository permissions → Environments: Read and write**. Set an expiration and record when to rotate it. The built-in `GITHUB_TOKEN` does not have the permission needed to update environment secrets.
-3. In the `weightsync` environment, choose **Add environment secret** and save that PAT as `GH_SECRET_TOKEN`. It can manage environment settings and secrets within the selected repository; protect it accordingly.
+2. Create a fine-grained PAT at <https://github.com/settings/personal-access-tokens/new>:
+   - **Repository access:** only `puckdoug/weightsync`.
+   - **Repository permissions:** **Environments: Read and write**.
+   - Set an expiration and note when to rotate it. The built-in `GITHUB_TOKEN` cannot update environment secrets.
+3. Store that PAT in the `weightsync` environment:
+
+   ```sh
+   ./scripts/setup-github-token.sh
+   ```
+
+   Paste the PAT when `gh` prompts. It can manage environment settings and secrets within this repository; protect it accordingly.
 
 Do not add secret values to workflow files, Git commits, shell commands, or `GITHUB-SETUP.md`.
 
 ## 3. Add the service secrets
 
-In **Settings → Environments → weightsync → Environment secrets**, add the following. The right column is the key shown by the local `config --print` commands, not a literal value to enter.
+Upload service secrets directly from your local keyring with `gh` (never prints secret values). If `GH_SECRET_TOKEN` is missing, the script also prompts for it and stores it:
+
+```sh
+./scripts/upload-github-secrets.sh
+```
+
+Or add them manually in **Settings → Environments → weightsync → Environment secrets**. The right column is the key shown by the local `config --print` commands, not a literal value to enter.
 
 | GitHub environment secret | Local keyring value | Requirement |
 | --- | --- | --- |
@@ -64,9 +79,9 @@ The scheduled run selects all three services, so configure all three. `WITHINGS_
 ## 4. Deploy and verify
 
 1. After addressing the privacy and Garmin cautions above, merge the reviewed `p6-github-actions` branch into `main` and push `main` to GitHub. The scheduled workflow must exist on the default branch. Confirm GitHub Actions is enabled in **Settings → Actions → General**.
-2. Open **Actions → Sync weight → Run workflow**, select `main`, and enter `screen` for **destinations**. Leave **days** at `7`. This tests Withings without updating Garmin, TrainerRoad, or Zwift, but it **does** print health data to the Actions log and rotate the Withings refresh token.
-3. Check the run succeeds. Run `screen` a second time to check that GitHub saved and reused the rotated token. GitHub does not show secret values after saving them; success of the second run is the practical check.
-4. Run a manual sync with `trainerroad zwift` as destinations and check both statuses. When ready for Garmin uploads, run `garmin` and check Garmin for duplicates. An empty destination input runs all three.
+2. Run `./scripts/run-github-sync.sh` (defaults to `screen` and `7` days), or open **Actions → Sync weight → Run workflow**, select `main`, and enter `screen` for **destinations**. This tests Withings without updating Garmin, TrainerRoad, or Zwift, but it **does** print health data to the Actions log and rotate the Withings refresh token.
+3. Check the run succeeds. Run `./scripts/run-github-sync.sh` a second time to check that GitHub saved and reused the rotated token. GitHub does not show secret values after saving them; success of the second run is the practical check.
+4. Run `./scripts/run-github-sync.sh trainerroad zwift` and check both statuses. When ready for Garmin uploads, run `./scripts/run-github-sync.sh garmin` and check Garmin for duplicates. Passing `all` (or leaving the Actions input blank) runs all three. Use `--days N` to override the 7-day window.
 5. Check subsequent scheduled runs in **Actions**. The workflow uses the latest commit on `main`; `days` defaults to seven for scheduled runs.
 
 GitHub can delay or drop scheduled runs, especially at the start of the hour. Two attempts per day improve the chance of an update but do not guarantee one. GitHub also disables scheduled workflows in public repositories after 60 days without repository activity; re-enable the workflow if needed. A successful run with no measurements is not evidence that an upload occurred.
