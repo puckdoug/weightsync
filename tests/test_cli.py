@@ -94,6 +94,7 @@ def test_sync_displays_withings_table(
             ]
 
     monkeypatch.setattr("weightsync.sync.WithingsClient", lambda _store: FakeWithings())
+    monkeypatch.setattr("weightsync.sync.DEFAULT_HANDLERS", {})
     assert main(["--github", "sync", "--days", "3"]) == 0
     out = capsys.readouterr().out
     assert "Date (UTC)" in out

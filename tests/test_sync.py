@@ -1,4 +1,5 @@
 import io
+from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from weightsync.credentials import CredentialError
@@ -66,6 +67,7 @@ def test_run_sync_displays_withings_table() -> None:
         destinations=(),
         days=14,
         withings_factory=lambda _store: fake_client,
+        destination_handlers={},
         out=out,
         err=err,
     )
@@ -163,7 +165,7 @@ def test_sync_garmin_only() -> None:
     fake_client = FakeWithingsClient(measurements=measurements)
     called_with: list[list[WeightMeasurement]] = []
 
-    def fake_garmin(_store: object, data: list[WeightMeasurement]) -> SyncResult:
+    def fake_garmin(_store: object, data: Sequence[WeightMeasurement]) -> SyncResult:
         called_with.append(list(data))
         return SyncResult(
             destination="garmin",
@@ -198,7 +200,7 @@ def test_sync_garmin_error_returns_nonzero() -> None:
     ]
     fake_client = FakeWithingsClient(measurements=measurements)
 
-    def failing_garmin(_store: object, _data: list[WeightMeasurement]) -> SyncResult:
+    def failing_garmin(_store: object, _data: Sequence[WeightMeasurement]) -> SyncResult:
         raise GarminError("Garmin login failed: bad credentials")
 
     out = io.StringIO()
