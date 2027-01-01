@@ -66,11 +66,95 @@ def test_verbosity_levels(argv: list[str], expected_level: int) -> None:
     assert configure_logging(args.verbose, args.debug) == expected_level
 
 
-def test_sync_placeholder_exit_1(capsys: pytest.CaptureFixture[str]) -> None:
-    status = main(["sync"])
+def test_sync_displays_withings_table(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from datetime import UTC, datetime
 
-    assert status == 1
-    assert "sync is not implemented yet" in capsys.readouterr().err
+    from weightsync.models import WeightMeasurement
+
+    class FakeWithings:
+        def __enter__(self) -> "FakeWithings":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def fetch_measurements(
+            self,
+            start: datetime,
+            end: datetime,
+        ) -> list[WeightMeasurement]:
+            return [
+                WeightMeasurement(
+                    timestamp=datetime(2027, 1, 1, 7, 15, 0, tzinfo=UTC),
+                    weight_kg=75.4,
+                )
+            ]
+
+    monkeypatch.setattr("weightsync.sync.WithingsClient", lambda _store: FakeWithings())
+    assert main(["--github", "sync", "--days", "3"]) == 0
+    out = capsys.readouterr().out
+    assert "Date (UTC)" in out
+    assert "75.40" in out
+
+
+@pytest.mark.parametrize("bad_days", ["0", "-1", "abc"])
+def test_sync_days_validation(bad_days: str) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(["sync", "--days", bad_days])
+    assert exc_info.value.code == 2
+
+
+def test_config_withings_runs_oauth_when_refresh_token_missing(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    saved: dict[tuple[str, str], str] = {}
+    exchanged: list[str] = []
+
+    class FakeBackend:
+        def get_password(self, service: str, key: str) -> str | None:
+            return saved.get((service, key))
+
+        def set_password(self, service: str, key: str, value: str) -> None:
+            saved[(service, key)] = value
+
+        def delete_password(self, service: str, key: str) -> None:
+            saved.pop((service, key), None)
+
+    class FakeWithings:
+        def __init__(self, _store: object) -> None:
+            pass
+
+        def __enter__(self) -> "FakeWithings":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def exchange_code(self, code: str) -> None:
+            exchanged.append(code)
+            saved[("weightsync", "withings.refresh_token")] = "new-refresh"
+
+    inputs = iter(
+        [
+            "cid-123",
+            "https://puckdoug.github.io/weightsync/callback.html",
+            "https://puckdoug.github.io/weightsync/callback.html?code=auth-xyz&state=weightsync",
+        ]
+    )
+    monkeypatch.setattr("weightsync.cli.keyring", FakeBackend())
+    monkeypatch.setattr("weightsync.cli.WithingsClient", FakeWithings)
+    monkeypatch.setattr("builtins.input", lambda _prompt: next(inputs))
+    monkeypatch.setattr("weightsync.credentials.getpass", lambda _prompt: "csecret-456")
+
+    assert main(["--keychain", "config", "withings"]) == 0
+    assert exchanged == ["auth-xyz"]
+    out = capsys.readouterr().out
+    assert "https://account.withings.com/oauth2_user/authorize2" in out
+    assert "withings: authorized" in out
 
 
 def test_github_and_keychain_flags_mutually_exclusive(
