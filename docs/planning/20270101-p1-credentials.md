@@ -10,6 +10,11 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 - [x] Green: Wire backend flags and `weightsync config` into `src/weightsync/cli.py`; verify `uv run pytest`, `uv run ruff check`, and `uv run ty check` pass.
 - [x] Docs: Update `README.md` with credential auto-detection (`GITHUB_ACTIONS=true`), `--github`/`--keychain` flags, `weightsync config [service ...]`, keyring keys, env var names, and local `--github` testing.
 
+### P1.1: Dump Credentials (`weightsync config --print`)
+- [x] Red: Write unit and CLI tests for `print_credentials()` and `weightsync config --print [service ...]` in `tests/test_credentials.py` and `tests/test_cli.py`.
+- [ ] Green: Implement `print_credentials()` in `src/weightsync/credentials.py` and wire `--print` into `config` subcommand in `src/weightsync/cli.py`; verify `uv run pytest`, `uv run ruff check`, and `uv run ty check` pass.
+- [ ] Docs: Update `README.md` with `weightsync config --print` usage and examples.
+
 ## Requirements
 
 - Local CLI runs use the system keychain (`keyring`).
@@ -122,6 +127,11 @@ Loader functions:
   - Used when `weightsync --github config` runs (or `GITHUB_ACTIONS=true`).
   - Reports present/missing env vars for each service (never prints secret values).
   - Returns `0` if all requested services have valid credentials, `1` otherwise.
+- `print_credentials(store, services, out=sys.stdout) -> int`:
+  - Used when `weightsync config --print [service ...]` runs (works with both `--keychain` and `--github`).
+  - Prints `<label>=<value>` for each configured key in the selected services (including secret values, since the user explicitly requested a dump).
+  - Prints `# <label> (not set)` for unset keys.
+  - Returns `0`.
 
 ## CLI Changes (`src/weightsync/cli.py`)
 
@@ -135,6 +145,12 @@ backend.add_argument("--keychain", action="store_true", help="read credentials f
 Update `config` subparser:
 ```python
 config = commands.add_parser("config", help="configure or verify credentials")
+config.add_argument(
+    "--print",
+    dest="print_values",
+    action="store_true",
+    help="print stored credentials for selected services",
+)
 config.add_argument(
     "services",
     nargs="*",

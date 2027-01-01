@@ -149,6 +149,41 @@ def test_config_keychain_mode_prompts_for_selected_services(
     assert "tr-secret" not in out
 
 
+def test_config_print_keychain_and_github_modes(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    saved = {
+        ("weightsync", "trainerroad.username"): "puckdoug",
+        ("weightsync", "trainerroad.password"): "tr-secret",
+    }
+
+    class FakeBackend:
+        def get_password(self, service: str, key: str) -> str | None:
+            return saved.get((service, key))
+
+        def set_password(self, service: str, key: str, value: str) -> None:
+            saved[(service, key)] = value
+
+        def delete_password(self, service: str, key: str) -> None:
+            saved.pop((service, key), None)
+
+    monkeypatch.setattr("weightsync.cli.keyring", FakeBackend())
+    assert main(["--keychain", "config", "--print", "trainerroad"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "trainerroad.username=puckdoug",
+        "trainerroad.password=tr-secret",
+    ]
+
+    monkeypatch.setenv("TRAINERROAD_USERNAME", "ghuser")
+    monkeypatch.delenv("TRAINERROAD_PASSWORD", raising=False)
+    assert main(["--github", "config", "--print", "trainerroad"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "TRAINERROAD_USERNAME=ghuser",
+        "# TRAINERROAD_PASSWORD (not set)",
+    ]
+
+
 @pytest.mark.parametrize(
     ("argv", "expected"),
     [

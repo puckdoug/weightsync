@@ -18,6 +18,11 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 - [x] Green: Wire `--github`, `--keychain`, and `weightsync config` into `src/weightsync/cli.py`; verify `pytest`, `ruff`, and `ty` pass.
 - [x] Docs: Update `README.md` with credential backends, `--github`/`--keychain`, `weightsync config`, keyring keys, and env vars.
 
+#### P1.1: Dump Credentials (`weightsync config --print`)
+- [x] Red: Write unit and CLI tests for `print_credentials()` and `weightsync config --print [service ...]`.
+- [ ] Green: Implement `print_credentials()` in `src/weightsync/credentials.py` and wire `--print` into `src/weightsync/cli.py`; verify `pytest`, `ruff`, and `ty` pass.
+- [ ] Docs: Update `README.md` with `weightsync config --print` usage and examples.
+
 ### [Phase 2: Fetch from Withings (Display Only)](20270101-p2-withings.md)
 - [ ] Red: Write unit tests in `tests/test_withings.py` for `WeightMeasurement` parsing, height/BMI/hydration calculations, OAuth2 token refresh and persistence, rate-limit/transient retry on `getmeas`, no-retry on token rotation, and table formatting.
 - [ ] Green: Implement `src/weightsync/models.py` and `src/weightsync/withings.py` using `httpx2`.

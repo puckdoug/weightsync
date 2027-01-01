@@ -21,6 +21,7 @@ from weightsync.credentials import (
     load_trainerroad_credentials,
     load_withings_credentials,
     load_zwift_credentials,
+    print_credentials,
     resolve_store,
 )
 
@@ -339,3 +340,31 @@ def test_check_credentials_reports_missing_without_printing_values() -> None:
     bad_out = io.StringIO()
     assert check_credentials(bad_store, services=["trainerroad"], out=bad_out) == 1
     assert "TRAINERROAD_PASSWORD" in bad_out.getvalue()
+
+
+def test_print_credentials_keychain_and_github_modes() -> None:
+    backend = FakeKeyringBackend()
+    kc_store = KeyringStore(backend=backend)
+    kc_store.set("garmin.username", "doug@example.com")
+    kc_store.set("garmin.password", "garmin-pw")
+
+    kc_out = io.StringIO()
+    assert print_credentials(kc_store, services=["garmin"], out=kc_out) == 0
+    assert kc_out.getvalue().splitlines() == [
+        "garmin.username=doug@example.com",
+        "garmin.password=garmin-pw",
+        "# garmin.tokens (not set)",
+    ]
+
+    gh_store = EnvSecretStore(
+        environ={
+            "TRAINERROAD_USERNAME": "puckdoug",
+            "TRAINERROAD_PASSWORD": "tr-pw",
+        }
+    )
+    gh_out = io.StringIO()
+    assert print_credentials(gh_store, services=["trainerroad"], out=gh_out) == 0
+    assert gh_out.getvalue().splitlines() == [
+        "TRAINERROAD_USERNAME=puckdoug",
+        "TRAINERROAD_PASSWORD=tr-pw",
+    ]

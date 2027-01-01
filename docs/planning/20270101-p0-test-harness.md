@@ -8,6 +8,7 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 - [x] Red: Write baseline CLI tests in `tests/test_cli.py` and confirm they fail before moving to `src/weightsync/`.
 - [x] Green: Create `src/weightsync/__init__.py` and `src/weightsync/cli.py`, remove root `weightsync.py`, reinstall editable package, and verify `uv run pytest`, `uv run ruff check`, and `uv run ty check` pass.
 - [x] Docs: Update `README.md` with `src/` project layout and `pytest`/`ruff`/`ty` dev commands.
+- [ ] P1.1: Note `weightsync config --print` in test scope (`tests/test_cli.py`, `tests/test_credentials.py`).
 
 ## Scope
 
@@ -88,6 +89,7 @@ __all__ = ["__version__"]
    - `-vv` / `--debug` -> `logging.DEBUG`
 6. `test_config_and_sync_placeholder_exit_1`: `main(["config"])` and `main(["sync"])` return `1` and write to stderr.
 7. `test_sync_destination_subsets`: `sync`, `sync trainerroad`, `sync zwift`, `sync garmin`, `sync zwift garmin` parse cleanly into `args.destinations`.
+8. P1.1: `config --print` and `config --print [service ...]` covered in `tests/test_cli.py` and `tests/test_credentials.py`.
 
 ## Verification
 
