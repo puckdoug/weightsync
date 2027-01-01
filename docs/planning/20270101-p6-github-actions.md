@@ -5,56 +5,31 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 ## Checklist
 
 - [x] Red: Test GitHub environment secret updates and safe token persistence with mocked APIs.
-- [x] Green: Implement GitHub environment secret updater, fail-safe refresh persistence, and Actions configuration.
+- [x] Green: Implement GitHub environment secret updater and fail-safe refresh persistence.
 - [x] Red: Test CI and sync workflow structure.
+- [x] Green: Add scheduled/manual sync and CI workflows.
+- [x] Docs: Update `README.md` with setup, operation, security, and recovery.
 
-Decision: Use a dedicated `weightsync` GitHub environment for rotating `WITHINGS_REFRESH_TOKEN` and `GARMIN_TOKENS`. A fine-grained PAT (`GH_SECRET_TOKEN`) requires repository Environments: write. Environment secrets are read when the job starts, unlike repository secrets, which are read when queued. Serialize sync jobs and persist the refresh token before using the new access token. Independent local or external clients must not share this authorization concurrently.
-- [ ] Add `.github/workflows/sync.yml` for scheduled and manual (`workflow_dispatch`) sync runs.
-- [ ] Add `.github/workflows/ci.yml` to run `uv run pytest` and `uv run ruff check` on pushes and PRs.
-- [ ] Docs: Update `README.md` with GitHub Actions workflow setup, triggers, and a final review against the implemented CLI.
+## Token persistence
+
+Use GitHub environment `weightsync`. Store `WITHINGS_REFRESH_TOKEN` and, if used, `GARMIN_TOKENS` as environment secrets. `GH_SECRET_TOKEN` is a fine-grained PAT limited to this repository with **Environments: write**; the built-in `GITHUB_TOKEN` cannot update environment secrets. Other credentials may be environment or repository secrets.
+
+GitHub reads repository secrets at queue time and environment secrets at job start. The workflow serializes runs with a shared concurrency group; pending runs may be replaced by a newer pending run. Environment protection rules or other workflows using these credentials must not bypass this serialization.
+
+The updater preflights the environment public key, uses PyNaCl's sealed box to encrypt the new token, and calls GitHub's environment secret API. A refresh persists `WITHINGS_REFRESH_TOKEN` before the access token is used. GitHub Actions sync fails before Withings access if persistence configuration is missing, and fails before using a new access token if persistence fails. A lost response or interruption can still require reauthorization. Local runs and other clients sharing the same Withings authorization are not serialized; do not run them concurrently or rotate that token elsewhere without updating the environment secret.
 
 ## Workflows
 
-### `.github/workflows/ci.yml`
-- Triggers: `push`, `pull_request`.
-- Steps:
-  1. `actions/checkout`
-  2. `astral-sh/setup-uv` with Python `3.15`
-  3. `uv sync --locked --group dev`
-  4. `uv run ruff check src tests`
-  5. `uv run ty check src tests`
-  6. `uv run pytest`
-
-### `.github/workflows/sync.yml`
-- Triggers:
-  - `schedule`: daily cron (e.g. `0 13 * * *`, configurable).
-  - `workflow_dispatch`: optional `destinations` input (space-separated subset or empty for all) and `days` input (default `7`).
-- Environment variables mapped from GitHub Repository Secrets:
-  - `WITHINGS_CLIENT_ID`, `WITHINGS_CLIENT_SECRET`, `WITHINGS_CALLBACK_URL`, `WITHINGS_ACCESS_TOKEN`, `WITHINGS_REFRESH_TOKEN`, `WITHINGS_USER_ID`
-  - `GARMIN_EMAIL`, `GARMIN_PASSWORD`, `GARMIN_TOKENS`
-  - `TRAINERROAD_USERNAME`, `TRAINERROAD_PASSWORD`
-  - `ZWIFT_USERNAME`, `ZWIFT_PASSWORD`, `ZWIFT_RIDER_ID`
-  - Optional: `GH_SECRET_TOKEN` (if automated secret rotation back to GitHub Secrets is enabled)
-- Steps:
-  1. `actions/checkout`
-  2. `astral-sh/setup-uv` with Python `3.15`
-  3. `uv sync --locked`
-  4. `uv run weightsync sync --days "${{ inputs.days || '7' }}" ${{ inputs.destinations }}`
-     (Auto-detects `GITHUB_ACTIONS=true` and uses `EnvSecretStore` automatically.)
-
-## `README.md` Updates
-
-Add and verify:
-- GitHub Actions setup: `.github/workflows/sync.yml` triggers (cron + `workflow_dispatch`), required repository secrets, and CI checks (`.github/workflows/ci.yml`).
-- Final pass verifying all CLI flags, commands, env vars, and status notes match the implemented code.
+- `ci.yml`: push and pull request; read-only checkout, pinned actions, locked dependencies, Ruff, ty, and pytest. No secrets.
+- `sync.yml`: daily 13:00 UTC and manual dispatch, main branch only; validated `days` and space-separated destinations; empty destinations select all services. Uses environment `weightsync` and a non-cancelling concurrency group. The PAT and service secrets are available only to the sync step.
+- `--dry-run` still refreshes Withings credentials. GitHub runs require the updater even for screen-only or dry-run operations.
 
 ## Verification
 
 ```sh
-uv run pytest
-uv run ruff check src tests
-uv run ty check src tests
-uv run weightsync --help
-uv run weightsync config --help
-uv run weightsync sync --help
+uv run --locked pytest
+uv run --locked ruff check src tests
+uv run --locked ty check src tests
 ```
+
+Workflow tests use mocked HTTP and local encryption; a real GitHub Actions run must be verified after deployment and environment setup.

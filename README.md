@@ -2,7 +2,7 @@
 
 WeightSync fetches weight measurements from Withings and sends them to Garmin, TrainerRoad, and Zwift. It is designed to run locally or unattended from GitHub Actions.
 
-This is a new implementation, not a port of the `withings-sync/load.sh` proof of concept. Withings fetching and Garmin, TrainerRoad, and Zwift updates are implemented. The GitHub Actions workflow is not yet implemented.
+This is a new implementation, not a port of the `withings-sync/load.sh` proof of concept. It supports local runs and scheduled GitHub Actions runs.
 
 ## Command line
 
@@ -90,7 +90,7 @@ Withings API endpoint: `https://wbsapi.withings.net` (Public / EU Medical Cloud)
 
 Run `uv run weightsync sync screen --days 7` to fetch and print recent Withings measurements (`Date (UTC)`, `Weight (kg)`, `Fat (%)`, `Muscle (kg)`, `Bone (kg)`, `Hydration (%)`, `BMI`).
 
-In GitHub/environment mode, rotated Withings tokens are held only for the current run; they are not saved back to GitHub Secrets. Do not rely on unattended runs until token persistence is implemented.
+GitHub Actions persists rotated Withings refresh tokens in a GitHub environment secret. For local `--github` runs without the updater configuration below, tokens are held only in memory; do not use that mode for a real sync unless token persistence is configured.
 
 ### Garmin Connect sync
 
@@ -117,6 +117,20 @@ TrainerRoad updates only the **latest** weight measurement using TrainerRoad's w
 3. Weights must be between 30 and 300 kg. If the weight already matches, no update is sent. Otherwise WeightSync sends one update and reads the profile again to verify it. If verification fails, check Zwift before retrying.
 
 Zwift uses an unofficial profile API, which may change without notice. Updates send the full profile: changes made in Zwift between the profile read and write could be overwritten. Avoid editing the profile during a sync.
+
+## GitHub Actions setup
+
+The sync workflow runs daily at 13:00 UTC and can be started from **Actions → Sync weight → Run workflow** on `main`. The optional inputs are `days` (default 7) and space-separated destinations (blank means all). CI runs tests, Ruff, and ty on pushes and pull requests.
+
+1. In repository **Settings → Environments**, create an environment named `weightsync`. Configure protection rules so the job can run without manual approval if unattended operation is desired.
+2. Create a fine-grained personal access token limited to this repository with **Environments: read and write** permission. The built-in `GITHUB_TOKEN` cannot update environment secrets. Add it as the `GH_SECRET_TOKEN` environment secret. This token can manage environment settings and secrets; keep it private and rotate it before expiry.
+3. Add `WITHINGS_REFRESH_TOKEN` as an **environment secret**, not just a repository secret. Copy it from your local keyring using `uv run weightsync config --print withings`; this prints secrets in plaintext, so do not share or save its output. If Garmin cached tokens are used, add `GARMIN_TOKENS` as an environment secret too. They are updated there after rotation.
+4. Add `WITHINGS_CLIENT_ID` and `WITHINGS_CLIENT_SECRET`, plus credentials for the destinations you select, as repository or environment secrets using the names in the table above. Environment secrets take precedence. Default sync selects all three services. For Garmin, provide `GARMIN_EMAIL` and `GARMIN_PASSWORD` or `GARMIN_TOKENS`; for TrainerRoad, its username and password; for Zwift, its username, password, and rider ID.
+5. After merging and pushing the workflow, start it manually and check its result. The workflow and API tests are mocked locally; a live Actions run is needed to verify your settings.
+
+Each refresh stores the new Withings refresh token in the environment **before** using the new access token. If persistence is unavailable, the job fails rather than continuing with a token that cannot be saved. Runs are serialized, though GitHub may replace an older pending run with a newer one. Local syncs, other workflows, and other clients do not share that lock: avoid using the same Withings authorization elsewhere. If a refresh or token write is interrupted, reauthorize locally, then replace `WITHINGS_REFRESH_TOKEN` in the environment before retrying. Withings can invalidate the previous refresh token once the new access token is used or after eight hours.
+
+To test GitHub-mode persistence locally, set `GITHUB_REPOSITORY` (for example `puckdoug/weightsync`), `WEIGHTSYNC_GITHUB_ENVIRONMENT=weightsync`, `GH_SECRET_TOKEN`, and the relevant credential environment variables, then run `uv run weightsync --github sync screen`. This performs a real Withings refresh and updates the environment secret; do not run it concurrently with Actions. Keep secrets out of shell history and logs.
 
 ## Project layout
 

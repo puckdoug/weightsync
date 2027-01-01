@@ -55,8 +55,8 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 - [x] Red: Test GitHub environment secret updates and safe token persistence.
 - [x] Green: Implement GitHub environment secret updates and fail-safe token persistence.
 - [x] Red: Test CI and sync workflow structure.
-- [ ] Add `.github/workflows/ci.yml` and `.github/workflows/sync.yml`.
-- [ ] Docs: Update `README.md` with GitHub Actions workflow setup, triggers, and final accuracy review.
+- [x] Add `.github/workflows/ci.yml` and `.github/workflows/sync.yml`.
+- [x] Docs: Update `README.md` with GitHub Actions workflow setup, triggers, and final accuracy review.
 
 ---
 
@@ -111,6 +111,6 @@ Dependencies:
 
 ## Open Decisions to Confirm Before Phase 1
 
-1. **Withings refresh token rotation in GitHub Actions**: Withings rotates `refresh_token` on every refresh. Should `EnvSecretStore` update the `WITHINGS_REFRESH_TOKEN` (and `GARMIN_TOKENS`) GitHub Secret automatically when a `GH_SECRET_TOKEN` PAT is present, or use another persistence mechanism?
+1. **Resolved — GitHub token rotation:** Store `WITHINGS_REFRESH_TOKEN` and `GARMIN_TOKENS` as GitHub environment secrets; update with a repository-limited `GH_SECRET_TOKEN` PAT and serialize workflow runs. See the Phase 6 plan for limitations.
 2. **Default sync window**: Should runs stay stateless with `--days 7` (latest weight to TrainerRoad/Zwift, recent measurements to Garmin), or persist per-destination `last_sync` timestamps?
 3. **Withings OAuth app credentials**: Always user-supplied via `config`/secrets (`client_id`, `client_secret`, `callback_url`), or bundled defaults?

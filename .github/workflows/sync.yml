@@ -1,0 +1,63 @@
+name: Sync weight
+on:
+  schedule:
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+    inputs:
+      destinations:
+        description: 'Space-separated destinations (blank = all)'
+        required: false
+        type: string
+      days:
+        description: 'Days of measurements'
+        required: false
+        default: '7'
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: weightsync-token-refresh
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: weightsync
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+      - run: uv sync --locked --no-dev
+      - name: Sync measurements
+        env:
+          WEIGHTSYNC_GITHUB_ENVIRONMENT: weightsync
+          GH_SECRET_TOKEN: ${{ secrets.GH_SECRET_TOKEN }}
+          WITHINGS_CLIENT_ID: ${{ secrets.WITHINGS_CLIENT_ID }}
+          WITHINGS_CLIENT_SECRET: ${{ secrets.WITHINGS_CLIENT_SECRET }}
+          WITHINGS_CALLBACK_URL: ${{ secrets.WITHINGS_CALLBACK_URL }}
+          WITHINGS_ACCESS_TOKEN: ${{ secrets.WITHINGS_ACCESS_TOKEN }}
+          WITHINGS_REFRESH_TOKEN: ${{ secrets.WITHINGS_REFRESH_TOKEN }}
+          WITHINGS_USER_ID: ${{ secrets.WITHINGS_USER_ID }}
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          GARMIN_TOKENS: ${{ secrets.GARMIN_TOKENS }}
+          TRAINERROAD_USERNAME: ${{ secrets.TRAINERROAD_USERNAME }}
+          TRAINERROAD_PASSWORD: ${{ secrets.TRAINERROAD_PASSWORD }}
+          ZWIFT_USERNAME: ${{ secrets.ZWIFT_USERNAME }}
+          ZWIFT_PASSWORD: ${{ secrets.ZWIFT_PASSWORD }}
+          ZWIFT_RIDER_ID: ${{ secrets.ZWIFT_RIDER_ID }}
+          INPUT_DAYS: ${{ inputs.days || '7' }}
+          INPUT_DESTINATIONS: ${{ inputs.destinations || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$INPUT_DAYS" =~ ^[1-9][0-9]*$ ]] || { echo 'Invalid days' >&2; exit 2; }
+          read -r -a destinations <<< "$INPUT_DESTINATIONS"
+          for dest in "${destinations[@]}"; do
+            case "$dest" in garmin|trainerroad|zwift|screen) ;; *) echo 'Invalid destination' >&2; exit 2 ;; esac
+          done
+          uv run --locked --no-dev weightsync sync --days "$INPUT_DAYS" "${destinations[@]}"
