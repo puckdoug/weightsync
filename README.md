@@ -2,7 +2,7 @@
 
 WeightSync fetches weight measurements from Withings and sends them to Garmin, TrainerRoad, and Zwift. It is designed to run locally or unattended from GitHub Actions.
 
-This is a new implementation, not a port of the `withings-sync/load.sh` proof of concept. The CLI, package layout, test harness, credential management (`config`, keychain, and GitHub environment backends), and Withings fetch/display are implemented; Garmin, TrainerRoad, and Zwift uploads and the GitHub Actions workflow are next.
+This is a new implementation, not a port of the `withings-sync/load.sh` proof of concept. The CLI, package layout, test harness, credential management (`config`, keychain, and GitHub environment backends), Withings fetch/display, and Garmin upload are implemented; TrainerRoad, Zwift, and the GitHub Actions workflow are next.
 
 ## Command line
 
@@ -13,15 +13,15 @@ With Python 3.15 or later and `uv`, run `uv run weightsync --help` from the repo
 | `weightsync config` | Prompt for and save credentials to the local system keyring (all services), or verify env vars in GitHub mode. |
 | `weightsync config garmin zwift` | Configure or verify only the listed services (`withings`, `garmin`, `trainerroad`, `zwift`). |
 | `weightsync config --print` | Print stored credentials for all services (or a subset, e.g. `weightsync config --print garmin`). |
-| `weightsync sync` | Fetch Withings weight measurements and display them (destination uploads coming in Phases 3–5). |
+| `weightsync sync` | Fetch Withings weight measurements, display them, and upload to configured destinations (Garmin implemented; TrainerRoad and Zwift coming in Phases 4–5). |
 | `weightsync sync screen` | Explicitly fetch Withings weight measurements and print them to stdout. |
 | `weightsync sync --days 14` | Fetch the last 14 days of Withings measurements (default: `7`). |
-| `weightsync sync trainerroad` | Fetch and display Withings data; TrainerRoad upload not implemented yet. |
-| `weightsync sync zwift` | Fetch and display Withings data; Zwift upload not implemented yet. |
-| `weightsync sync garmin` | Fetch and display Withings data; Garmin upload not implemented yet. |
-| `weightsync sync zwift garmin` | Fetch and display Withings data; uploads not implemented yet. |
+| `weightsync sync garmin` | Fetch Withings measurements and upload weight/body composition records to Garmin Connect. |
+| `weightsync sync trainerroad` | TrainerRoad upload not implemented yet (reports `SKIPPED`). |
+| `weightsync sync zwift` | Zwift upload not implemented yet (reports `SKIPPED`). |
+| `weightsync sync zwift garmin` | Upload to Garmin; Zwift reports `SKIPPED`. |
 
-List any combination of `garmin`, `trainerroad`, `zwift`, and `screen` after `sync`. Until Phases 3–5 are implemented, `sync` fetches from Withings and prints the measurement table to stdout.
+List any combination of `garmin`, `trainerroad`, `zwift`, and `screen` after `sync`. Until Phases 4–5 are implemented, TrainerRoad and Zwift print `SKIPPED - not implemented yet`.
 
 Global options go before the command, for example `weightsync -vv --github config trainerroad`:
 
@@ -86,6 +86,15 @@ Withings API endpoint: `https://wbsapi.withings.net` (Public / EU Medical Cloud)
 4. `weightsync` exchanges the code for `access_token`, `refresh_token`, and `user_id`, and stores them in the keyring. Each `sync` run refreshes tokens and persists the rotated `refresh_token`.
 
 Run `uv run weightsync sync --days 7` to fetch and print recent Withings measurements (`Date (UTC)`, `Weight (kg)`, `Fat (%)`, `Muscle (kg)`, `Bone (kg)`, `Hydration (%)`, `BMI`).
+
+### Garmin Connect sync
+
+Garmin uploads use `garminconnect.Garmin.add_body_composition(...)` (no separate FIT encoder file required) and store tokens inline in `garmin.tokens` / `GARMIN_TOKENS`:
+
+1. Run `uv run weightsync config garmin` to store `garmin.username` and `garmin.password`.
+2. Run `uv run weightsync sync garmin` (or `uv run weightsync sync screen garmin`). On first login, Garmin tokens are saved to `garmin.tokens` and reused on later runs.
+3. If your Garmin account requires MFA, run once in an interactive terminal so tokens are saved. In non-interactive runs (for example GitHub Actions), WeightSync fails fast and instructs you to store `GARMIN_TOKENS`.
+4. To copy the token JSON into GitHub Secrets, run `uv run weightsync config --print garmin`.
 
 ## Project layout
 
