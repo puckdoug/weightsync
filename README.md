@@ -12,6 +12,7 @@ With Python 3.15 or later and `uv`, run `uv run weightsync --help` from the repo
 | --- | --- |
 | `weightsync config` | Prompt for and save credentials to the local system keyring (all services), or verify env vars in GitHub mode. |
 | `weightsync config garmin zwift` | Configure or verify only the listed services (`withings`, `garmin`, `trainerroad`, `zwift`). |
+| `weightsync config --print` | Print stored credentials for all services (or a subset, e.g. `weightsync config --print garmin`). |
 | `weightsync sync` | Sync Withings weight measurements to all three destinations (not implemented yet). |
 | `weightsync sync trainerroad` | Sync only to TrainerRoad (not implemented yet). |
 | `weightsync sync zwift` | Sync only to Zwift (not implemented yet). |
@@ -46,11 +47,21 @@ TRAINERROAD_USERNAME=myuser TRAINERROAD_PASSWORD=mypass uv run weightsync --gith
 
 In keychain mode, `weightsync config [service ...]` prompts interactively (masking secrets with `getpass`). Existing values show `[configured]`; press Enter to keep them. In `--github` mode, `weightsync config [service ...]` checks which environment variables are present or missing without printing secret values.
 
+To dump stored values (including secrets) in either mode, pass `--print`:
+
+```sh
+uv run weightsync config --print
+uv run weightsync config --print garmin zwift
+uv run weightsync --github config --print trainerroad
+```
+
+Configured keys print as `<label>=<value>` (keyring key locally, env var name in `--github` mode). Unset keys print as `# <label> (not set)`.
+
 | Service | Keyring Key | Environment Variable (GitHub Secret) | Notes |
 | --- | --- | --- | --- |
 | Withings | `withings.client_id` | `WITHINGS_CLIENT_ID` | Required |
 | Withings | `withings.client_secret` | `WITHINGS_CLIENT_SECRET` | Required |
-| Withings | `withings.callback_url` | `WITHINGS_CALLBACK_URL` | Used for OAuth setup |
+| Withings | `withings.callback_url` | `WITHINGS_CALLBACK_URL` | `https://puckdoug.github.io/weightsync/callback.html` (`docs/callback.html`) |
 | Withings | `withings.access_token` | `WITHINGS_ACCESS_TOKEN` | Managed by OAuth refresh |
 | Withings | `withings.refresh_token` | `WITHINGS_REFRESH_TOKEN` | Required for sync |
 | Withings | `withings.user_id` | `WITHINGS_USER_ID` | Managed by OAuth refresh |
@@ -62,6 +73,8 @@ In keychain mode, `weightsync config [service ...]` prompts interactively (maski
 | Zwift | `zwift.username` | `ZWIFT_USERNAME` | Required |
 | Zwift | `zwift.password` | `ZWIFT_PASSWORD` | Required |
 | Zwift | `zwift.rider_id` | `ZWIFT_RIDER_ID` | Positive integer |
+
+Withings API endpoint: `https://wbsapi.withings.net` (Public / EU Medical Cloud).
 
 ## Project layout
 
