@@ -48,7 +48,7 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 - [x] Red: Write unit tests in `tests/test_zwift.py` for `weight_in_grams()`, `ZwiftAuth` error redaction, profile GET and `rider_id` mismatch protection, skip-when-unchanged, no-retry PUT with `Source: zwift-web`, and post-PUT GET verification.
 - [x] Green: Implement `src/weightsync/zwift.py` using `zdatafetch.auth.ZwiftAuth` and `httpx2`.
 - [x] Red: Add multi-destination orchestration and CLI tests (all destinations, subsets, `--dry-run`, partial failures, exit codes, and safe debug logging).
-- [ ] Green: Complete `src/weightsync/sync.py` and CLI; verify `pytest`, `ruff`, and `ty` pass.
+- [x] Green: Complete `src/weightsync/sync.py` and CLI; verify `pytest`, `ruff`, and `ty` pass.
 - [ ] Docs: Update `README.md` with Zwift sync (`ZWIFT_RIDER_ID`), `--dry-run`, destination subsets, and exit codes.
 
 ### [Phase 6: GitHub Actions & Documentation](20270101-p6-github-actions.md)

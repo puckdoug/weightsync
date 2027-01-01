@@ -47,6 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
             "  weightsync sync                   fetch and display Withings measurements\n"
             "  weightsync sync screen            explicitly output measurements to screen\n"
             "  weightsync sync --days 14         fetch the last 14 days\n"
+            "  weightsync sync --dry-run         display without updating destinations\n"
             "  weightsync sync zwift garmin      sync selected destinations"
         ),
     )
@@ -100,6 +101,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="days of Withings history to fetch (default: 7)",
     )
     sync.add_argument(
+        "--dry-run", action="store_true", help="display measurements without updating destinations"
+    )
+    sync.add_argument(
         "destinations",
         nargs="*",
         choices=DESTINATIONS,
@@ -115,6 +119,9 @@ def configure_logging(verbose: int, debug: bool) -> int:
     elif verbose:
         level = logging.INFO
     logging.basicConfig(level=level, force=True)
+    # HTTP debug logs can include authentication headers and cookies.
+    for name in ("httpcore2", "httpx2"):
+        logging.getLogger(name).setLevel(logging.WARNING)
     return level
 
 
@@ -169,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "sync":
-        return run_sync(store, args.destinations, days=args.days)
+        return run_sync(store, args.destinations, days=args.days, dry_run=args.dry_run)
 
     print(f"weightsync: {args.command} is not implemented yet.", file=sys.stderr)
     return 1

@@ -9,6 +9,7 @@ from weightsync.garmin import GarminError, sync_garmin
 from weightsync.models import SyncResult, WeightMeasurement
 from weightsync.trainerroad import TrainerRoadError, sync_trainerroad
 from weightsync.withings import WithingsClient, WithingsError, format_measurements
+from weightsync.zwift import ZwiftError, sync_zwift
 
 logger = logging.getLogger(__name__)
 
@@ -17,6 +18,7 @@ type DestinationHandler = Callable[[CredentialStore, Sequence[WeightMeasurement]
 DEFAULT_HANDLERS: dict[str, DestinationHandler] = {
     "garmin": sync_garmin,
     "trainerroad": sync_trainerroad,
+    "zwift": sync_zwift,
 }
 
 
@@ -25,6 +27,7 @@ def run_sync(
     destinations: Sequence[str],
     *,
     days: int = 7,
+    dry_run: bool = False,
     withings_factory: Callable[[CredentialStore], Any] | None = None,
     destination_handlers: Mapping[str, DestinationHandler] | None = None,
     now_fn: Callable[[], datetime] | None = None,
@@ -40,7 +43,7 @@ def run_sync(
     start = now - timedelta(days=days)
 
     ordered = tuple(dict.fromkeys(destinations))
-    show_screen = not ordered or "screen" in ordered
+    show_screen = dry_run or not ordered or "screen" in ordered
     upload_targets = (
         tuple(handlers.keys())
         if not ordered
@@ -61,7 +64,7 @@ def run_sync(
     if show_screen:
         print(format_measurements(measurements), file=target_out)
 
-    if not measurements or not upload_targets:
+    if dry_run or not measurements or not upload_targets:
         return 0
 
     results: list[SyncResult] = []
@@ -72,7 +75,7 @@ def run_sync(
             continue
         try:
             result = handler(store, measurements)
-        except (CredentialError, GarminError, TrainerRoadError) as exc:
+        except (CredentialError, GarminError, TrainerRoadError, ZwiftError) as exc:
             result = SyncResult(destination=dest, ok=False, message=str(exc))
         results.append(result)
         status = "OK" if result.ok else "FAILED"
