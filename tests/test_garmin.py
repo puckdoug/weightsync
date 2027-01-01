@@ -117,7 +117,7 @@ def test_login_skips_save_when_tokens_unchanged() -> None:
 
 
 def test_login_falls_back_to_username_password_when_no_tokens() -> None:
-    store = MemoryStore({"garmin.username": "guser", "garmin.password": "gpass"})
+    store = MemoryStore({"garmin.email": "guser", "garmin.password": "gpass"})
     created: list[FakeGarminAPI] = []
 
     def factory(
@@ -139,7 +139,7 @@ def test_login_falls_back_to_username_password_when_no_tokens() -> None:
 
 
 def test_mfa_fails_fast_when_non_interactive() -> None:
-    store = MemoryStore({"garmin.username": "guser", "garmin.password": "gpass"})
+    store = MemoryStore({"garmin.email": "guser", "garmin.password": "gpass"})
     client = GarminClient(
         store,
         garmin_factory=lambda e, p, prompt_mfa=None: FakeGarminAPI(
@@ -152,7 +152,7 @@ def test_mfa_fails_fast_when_non_interactive() -> None:
 
 
 def test_mfa_prompts_when_interactive() -> None:
-    store = MemoryStore({"garmin.username": "guser", "garmin.password": "gpass"})
+    store = MemoryStore({"garmin.email": "guser", "garmin.password": "gpass"})
     created: list[FakeGarminAPI] = []
 
     def factory(
@@ -243,7 +243,7 @@ def test_login_and_upload_errors_wrapped_without_password_leak() -> None:
     secret_tok = "ultra-secret-garmin-tok-888"
     store = MemoryStore(
         {
-            "garmin.username": "guser",
+            "garmin.email": "guser",
             "garmin.password": secret_pw,
             "garmin.tokens": secret_tok,
         }

@@ -39,7 +39,7 @@ Withings API endpoint: `https://wbsapi.withings.net` (Public / EU Medical Cloud)
 | `withings.access_token` | `WITHINGS_ACCESS_TOKEN` | Yes | `withings` |
 | `withings.refresh_token` | `WITHINGS_REFRESH_TOKEN` | Yes | `withings` |
 | `withings.user_id` | `WITHINGS_USER_ID` | No | `withings` |
-| `garmin.username` | `GARMIN_USERNAME` | No | `garmin` |
+| `garmin.email` | `GARMIN_EMAIL` | No | `garmin` |
 | `garmin.password` | `GARMIN_PASSWORD` | Yes | `garmin` |
 | `garmin.tokens` | `GARMIN_TOKENS` | Yes | `garmin` |
 | `trainerroad.username` | `TRAINERROAD_USERNAME` | No | `trainerroad` |
@@ -82,14 +82,14 @@ class CredentialStore(Protocol):
 
 1. `KeyringStore(service_name: str = "weightsync", backend: Any = keyring)`
    - `name = "keychain"`, `writable = True`.
-   - `label(key)` returns `key` (e.g. `garmin.username`).
+   - `label(key)` returns `key` (e.g. `garmin.email`).
    - `get(key)`: calls `backend.get_password(service_name, key)`, returns stripped non-empty string or `None`.
    - `set(key, value)`: calls `backend.set_password(service_name, key, value)`.
    - `delete(key)`: calls `backend.delete_password(service_name, key)`, ignoring `keyring.errors.PasswordDeleteError`.
 
 2. `EnvSecretStore(environ: Mapping[str, str] | None = None, updater: Callable[[str, str], None] | None = None)`
    - `name = "github"`, `writable = updater is not None`.
-   - `label(key)` returns `KEY_SPECS[key].env_var` (e.g. `GARMIN_USERNAME`).
+   - `label(key)` returns `KEY_SPECS[key].env_var` (e.g. `GARMIN_EMAIL`).
    - `get(key)`: reads `environ.get(env_var)`, strips whitespace, returns `None` if blank.
    - `set(key, value)`:
      - Updates an in-memory overlay dict so subsequent `get(key)` calls within the same run see the rotated token.
@@ -106,7 +106,7 @@ class CredentialStore(Protocol):
 ### Typed Service Credentials
 All dataclasses set `repr=False` on secret fields (or custom `__repr__`) so secrets never appear in `repr()`, logs, or pytest tracebacks:
 - `WithingsCredentials(client_id, client_secret, callback_url, access_token, refresh_token, user_id)`
-- `GarminCredentials(username, password, tokens=None)` — valid if `tokens` is set OR both `username` and `password` are set.
+- `GarminCredentials(email, password, tokens=None)` — valid if `tokens` is set OR both `email` and `password` are set.
 - `TrainerRoadCredentials(username, password)`
 - `ZwiftCredentials(username, password, rider_id: int)` — validates `rider_id` is a positive integer.
 

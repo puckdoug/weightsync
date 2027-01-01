@@ -68,7 +68,7 @@ _SPECS: tuple[KeySpec, ...] = (
         "Withings user ID",
         interactive=False,
     ),
-    KeySpec("garmin.username", "garmin", "GARMIN_USERNAME", "Garmin username"),
+    KeySpec("garmin.email", "garmin", "GARMIN_EMAIL", "Garmin email"),
     KeySpec("garmin.password", "garmin", "GARMIN_PASSWORD", "Garmin password", secret=True),
     KeySpec(
         "garmin.tokens",
@@ -229,7 +229,7 @@ class WithingsCredentials:
 
 @dataclass(frozen=True)
 class GarminCredentials:
-    username: str | None = None
+    email: str | None = None
     password: str | None = field(default=None, repr=False)
     tokens: str | None = field(default=None, repr=False)
 
@@ -277,17 +277,17 @@ def load_withings_credentials(store: CredentialStore) -> WithingsCredentials:
 
 
 def load_garmin_credentials(store: CredentialStore) -> GarminCredentials:
-    username = store.get("garmin.username")
+    email = store.get("garmin.email")
     password = store.get("garmin.password")
     tokens = store.get("garmin.tokens")
 
-    if tokens is None and (username is None or password is None):
+    if tokens is None and (email is None or password is None):
         raise _missing_error(
             "garmin",
             store,
-            ("garmin.username", "garmin.password", "garmin.tokens"),
+            ("garmin.email", "garmin.password", "garmin.tokens"),
         )
-    return GarminCredentials(username=username, password=password, tokens=tokens)
+    return GarminCredentials(email=email, password=password, tokens=tokens)
 
 
 def load_trainerroad_credentials(store: CredentialStore) -> TrainerRoadCredentials:

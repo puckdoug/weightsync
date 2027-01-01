@@ -28,7 +28,7 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
   - `workflow_dispatch`: optional `destinations` input (space-separated subset or empty for all) and `days` input (default `7`).
 - Environment variables mapped from GitHub Repository Secrets:
   - `WITHINGS_CLIENT_ID`, `WITHINGS_CLIENT_SECRET`, `WITHINGS_CALLBACK_URL`, `WITHINGS_ACCESS_TOKEN`, `WITHINGS_REFRESH_TOKEN`, `WITHINGS_USER_ID`
-  - `GARMIN_USERNAME`, `GARMIN_PASSWORD`, `GARMIN_TOKENS`
+  - `GARMIN_EMAIL`, `GARMIN_PASSWORD`, `GARMIN_TOKENS`
   - `TRAINERROAD_USERNAME`, `TRAINERROAD_PASSWORD`
   - `ZWIFT_USERNAME`, `ZWIFT_PASSWORD`, `ZWIFT_RIDER_ID`
   - Optional: `GH_SECRET_TOKEN` (if automated secret rotation back to GitHub Secrets is enabled)

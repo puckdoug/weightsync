@@ -90,19 +90,19 @@ def test_keyring_store_crud() -> None:
     backend = FakeKeyringBackend()
     store = KeyringStore(backend=backend)
 
-    assert store.label("garmin.username") == "garmin.username"
-    assert store.get("garmin.username") is None
+    assert store.label("garmin.email") == "garmin.email"
+    assert store.get("garmin.email") is None
 
-    store.set("garmin.username", "  doug@example.com  ")
-    assert store.get("garmin.username") == "doug@example.com"
+    store.set("garmin.email", "  doug@example.com  ")
+    assert store.get("garmin.email") == "doug@example.com"
 
-    store.set("garmin.username", "   ")
-    assert store.get("garmin.username") is None
+    store.set("garmin.email", "   ")
+    assert store.get("garmin.email") is None
 
-    store.delete("garmin.username")
-    assert store.get("garmin.username") is None
+    store.delete("garmin.email")
+    assert store.get("garmin.email") is None
     # Deleting absent key does not raise
-    store.delete("garmin.username")
+    store.delete("garmin.email")
 
     with pytest.raises(KeyError):
         store.get("not.a.key")
@@ -111,14 +111,14 @@ def test_keyring_store_crud() -> None:
 def test_env_store_reads_and_strips() -> None:
     store = EnvSecretStore(
         environ={
-            "GARMIN_USERNAME": "  doug@example.com \n",
+            "GARMIN_EMAIL": "  doug@example.com \n",
             "GARMIN_PASSWORD": "   ",
             "ZWIFT_RIDER_ID": "",
         }
     )
 
-    assert store.label("garmin.username") == "GARMIN_USERNAME"
-    assert store.get("garmin.username") == "doug@example.com"
+    assert store.label("garmin.email") == "GARMIN_EMAIL"
+    assert store.get("garmin.email") == "doug@example.com"
     assert store.get("garmin.password") is None
     assert store.get("zwift.rider_id") is None
     assert store.get("trainerroad.username") is None
@@ -189,7 +189,7 @@ def test_loaders_success_and_missing_errors() -> None:
             "WITHINGS_ACCESS_TOKEN": "atoken",
             "WITHINGS_REFRESH_TOKEN": "rtoken",
             "WITHINGS_USER_ID": "12345",
-            "GARMIN_USERNAME": "guser",
+            "GARMIN_EMAIL": "guser",
             "GARMIN_PASSWORD": "gpass",
             "TRAINERROAD_USERNAME": "truser",
             "TRAINERROAD_PASSWORD": "trpass",
@@ -206,7 +206,7 @@ def test_loaders_success_and_missing_errors() -> None:
 
     garmin = load_garmin_credentials(full_env)
     assert isinstance(garmin, GarminCredentials)
-    assert garmin.username == "guser"
+    assert garmin.email == "guser"
     assert garmin.password == "gpass"
     assert garmin.tokens is None
 
@@ -225,13 +225,13 @@ def test_garmin_loader_allows_tokens_only() -> None:
     tokens_only = EnvSecretStore(environ={"GARMIN_TOKENS": '{"oauth1": "tok"}'})
     creds = load_garmin_credentials(tokens_only)
     assert creds.tokens == '{"oauth1": "tok"}'
-    assert creds.username is None
+    assert creds.email is None
     assert creds.password is None
 
     empty = EnvSecretStore(environ={})
     with pytest.raises(CredentialError) as err:
         load_garmin_credentials(empty)
-    assert "GARMIN_USERNAME" in str(err.value)
+    assert "GARMIN_EMAIL" in str(err.value)
     assert "GARMIN_PASSWORD" in str(err.value)
     assert "GARMIN_TOKENS" in str(err.value)
 
@@ -259,7 +259,7 @@ def test_credentials_repr_redacts_secrets() -> None:
         user_id="42",
     )
     garmin = GarminCredentials(
-        username="guser",
+        email="guser",
         password="s3cr3t-garmin-pw",
         tokens='{"token": "s3cr3t-garmin-tok"}',
     )
@@ -345,13 +345,13 @@ def test_check_credentials_reports_missing_without_printing_values() -> None:
 def test_print_credentials_keychain_and_github_modes() -> None:
     backend = FakeKeyringBackend()
     kc_store = KeyringStore(backend=backend)
-    kc_store.set("garmin.username", "doug@example.com")
+    kc_store.set("garmin.email", "doug@example.com")
     kc_store.set("garmin.password", "garmin-pw")
 
     kc_out = io.StringIO()
     assert print_credentials(kc_store, services=["garmin"], out=kc_out) == 0
     assert kc_out.getvalue().splitlines() == [
-        "garmin.username=doug@example.com",
+        "garmin.email=doug@example.com",
         "garmin.password=garmin-pw",
         "# garmin.tokens (not set)",
     ]

@@ -67,7 +67,7 @@ Configured keys print as `<label>=<value>` (keyring key locally, env var name in
 | Withings | `withings.access_token` | `WITHINGS_ACCESS_TOKEN` | Managed by OAuth refresh |
 | Withings | `withings.refresh_token` | `WITHINGS_REFRESH_TOKEN` | Required for sync |
 | Withings | `withings.user_id` | `WITHINGS_USER_ID` | Managed by OAuth refresh |
-| Garmin | `garmin.username` | `GARMIN_USERNAME` | Required unless `GARMIN_TOKENS` is set |
+| Garmin | `garmin.email` | `GARMIN_EMAIL` | Required unless `GARMIN_TOKENS` is set |
 | Garmin | `garmin.password` | `GARMIN_PASSWORD` | Required unless `GARMIN_TOKENS` is set |
 | Garmin | `garmin.tokens` | `GARMIN_TOKENS` | Optional cached token JSON |
 | TrainerRoad | `trainerroad.username` | `TRAINERROAD_USERNAME` | Required |
@@ -91,7 +91,7 @@ Run `uv run weightsync sync --days 7` to fetch and print recent Withings measure
 
 Garmin uploads use `garminconnect.Garmin.add_body_composition(...)` (no separate FIT encoder file required) and store tokens inline in `garmin.tokens` / `GARMIN_TOKENS`:
 
-1. Run `uv run weightsync config garmin` to store `garmin.username` and `garmin.password`.
+1. Run `uv run weightsync config garmin` to store `garmin.email` and `garmin.password`.
 2. Run `uv run weightsync sync garmin` (or `uv run weightsync sync screen garmin`). On first login, Garmin tokens are saved to `garmin.tokens` and reused on later runs.
 3. If your Garmin account requires MFA, run once in an interactive terminal so tokens are saved. In non-interactive runs (for example GitHub Actions), WeightSync fails fast and instructs you to store `GARMIN_TOKENS`.
 4. To copy the token JSON into GitHub Secrets, run `uv run weightsync config --print garmin`.

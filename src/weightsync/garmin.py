@@ -55,7 +55,7 @@ class GarminClient:
         secrets = (creds.password, creds.tokens)
         try:
             api = self._garmin_factory(
-                creds.username,
+                creds.email,
                 creds.password,
                 prompt_mfa=self._prompt_mfa,
             )
