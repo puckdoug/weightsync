@@ -336,9 +336,11 @@ def test_getmeas_retries_on_503_and_exhausts() -> None:
 
     store = _withings_store()
     client = httpx2.Client(transport=httpx2.MockTransport(handler))
-    with WithingsClient(store, client=client, sleep_fn=sleeps.append) as withings:
-        with pytest.raises(WithingsError, match="exhausted 3 attempts"):
-            withings._api_post(GETMEAS_URL, {"access_token": "tok"}, max_retries=3)
+    with (
+        WithingsClient(store, client=client, sleep_fn=sleeps.append) as withings,
+        pytest.raises(WithingsError, match="exhausted 3 attempts"),
+    ):
+        withings._api_post(GETMEAS_URL, {"access_token": "tok"}, max_retries=3)
 
     assert calls == 3
     assert sleeps == [1.0, 2.0]
@@ -352,9 +354,18 @@ def test_get_height_picks_latest_and_handles_error() -> None:
                 "status": 0,
                 "body": {
                     "measuregrps": [
-                        {"date": 100, "measures": [{"type": TYPE_HEIGHT, "value": 178, "unit": -2}]},
-                        {"date": 300, "measures": [{"type": TYPE_HEIGHT, "value": 181, "unit": -2}]},
-                        {"date": 200, "measures": [{"type": TYPE_HEIGHT, "value": 179, "unit": -2}]},
+                        {
+                            "date": 100,
+                            "measures": [{"type": TYPE_HEIGHT, "value": 178, "unit": -2}],
+                        },
+                        {
+                            "date": 300,
+                            "measures": [{"type": TYPE_HEIGHT, "value": 181, "unit": -2}],
+                        },
+                        {
+                            "date": 200,
+                            "measures": [{"type": TYPE_HEIGHT, "value": 179, "unit": -2}],
+                        },
                     ]
                 },
             },
