@@ -8,7 +8,7 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 - [ ] Green: Implement optional GitHub Secret updater (if confirmed) and wire into `resolve_store()`.
 - [ ] Add `.github/workflows/sync.yml` for scheduled and manual (`workflow_dispatch`) sync runs.
 - [ ] Add `.github/workflows/ci.yml` to run `uv run pytest` and `uv run ruff check` on pushes and PRs.
-- [ ] Update `README.md` with setup instructions for local keyring, GitHub Secrets, local `--github` testing, and all CLI flags/examples.
+- [ ] Docs: Update `README.md` with GitHub Actions workflow setup, triggers, and a final review against the implemented CLI.
 
 ## Workflows
 
@@ -41,19 +41,16 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 
 ## `README.md` Updates
 
-Document:
-- Overview and supported services (Withings -> Garmin, TrainerRoad, Zwift).
-- Installation and local development (`uv sync --group dev`, `uv run pytest`, `uv run ruff check`).
-- Local setup via `weightsync config` (and per-service `weightsync config withings`, etc.).
-- Credential backends: automatic detection (`GITHUB_ACTIONS=true` vs local keychain), `--github` and `--keychain` overrides, and how to test GitHub mode locally with env vars (`WITHINGS_*`, `GARMIN_*`, etc.).
-- Complete CLI command and flag reference (`--help`, `--version`, `-v`, `-vv`, `--debug`, `--github`, `--keychain`, `--days`, `--dry-run`, `config`, `sync`).
-- GitHub Actions setup: required repository secrets and workflow triggers.
+Add and verify:
+- GitHub Actions setup: `.github/workflows/sync.yml` triggers (cron + `workflow_dispatch`), required repository secrets, and CI checks (`.github/workflows/ci.yml`).
+- Final pass verifying all CLI flags, commands, env vars, and status notes match the implemented code.
 
 ## Verification
 
 ```sh
 uv run pytest
 uv run ruff check src tests
+uv run ty check src tests
 uv run weightsync --help
 uv run weightsync config --help
 uv run weightsync sync --help

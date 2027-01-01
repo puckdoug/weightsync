@@ -7,6 +7,7 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 - [x] Add `pytest`, `ruff`, `ty`, and `src/` package configuration to `pyproject.toml` and sync `.venv`.
 - [x] Red: Write baseline CLI tests in `tests/test_cli.py` and confirm they fail before moving to `src/weightsync/`.
 - [x] Green: Create `src/weightsync/__init__.py` and `src/weightsync/cli.py`, remove root `weightsync.py`, reinstall editable package, and verify `uv run pytest`, `uv run ruff check`, and `uv run ty check` pass.
+- [x] Docs: Update `README.md` with `src/` project layout and `pytest`/`ruff`/`ty` dev commands.
 
 ## Scope
 

@@ -9,38 +9,44 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 - [x] Configure `pytest`, `ruff`, and `ty` dev dependencies and `src/` package layout in `pyproject.toml`.
 - [x] Red: Add baseline CLI tests in `tests/test_cli.py` covering existing flags and subcommands.
 - [x] Green: Move `weightsync.py` to `src/weightsync/cli.py` and `src/weightsync/__init__.py`; verify `uv run pytest`, `uv run ruff check`, and `uv run ty check` pass.
+- [x] Docs: Update `README.md` with `src/` project layout and `pytest`/`ruff`/`ty` dev commands.
 
 ### [Phase 1: Credentials Management](20270101-p1-credentials.md)
 - [ ] Red: Write unit tests in `tests/test_credentials.py` for backend auto-detection (`GITHUB_ACTIONS=true` vs local), `--github`/`--keychain` overrides, `KeyringStore`, `EnvSecretStore`, secret redaction, and missing-credential errors.
 - [ ] Green: Implement `src/weightsync/credentials.py`.
 - [ ] Red: Write CLI tests in `tests/test_cli.py` for `--github`, `--keychain` (mutually exclusive), and `weightsync config [service ...]`.
-- [ ] Green: Wire `--github`, `--keychain`, and `weightsync config` into `src/weightsync/cli.py`; verify `pytest` and `ruff` pass.
+- [ ] Green: Wire `--github`, `--keychain`, and `weightsync config` into `src/weightsync/cli.py`; verify `pytest`, `ruff`, and `ty` pass.
+- [ ] Docs: Update `README.md` with credential backends, `--github`/`--keychain`, `weightsync config`, keyring keys, and env vars.
 
 ### [Phase 2: Fetch from Withings (Display Only)](20270101-p2-withings.md)
 - [ ] Red: Write unit tests in `tests/test_withings.py` for `WeightMeasurement` parsing, height/BMI/hydration calculations, OAuth2 token refresh and persistence, rate-limit/transient retry on `getmeas`, no-retry on token rotation, and table formatting.
 - [ ] Green: Implement `src/weightsync/models.py` and `src/weightsync/withings.py` using `httpx2`.
 - [ ] Red: Write tests in `tests/test_cli.py` and `tests/test_sync.py` for `weightsync sync` fetching from Withings, `--days`, and printing measurements to stdout.
-- [ ] Green: Implement initial `src/weightsync/sync.py`, wire Withings fetch + display into `weightsync sync` and interactive OAuth setup into `weightsync config withings`; verify `pytest` and `ruff` pass.
+- [ ] Green: Implement initial `src/weightsync/sync.py`, wire Withings fetch + display into `weightsync sync` and interactive OAuth setup into `weightsync config withings`; verify `pytest`, `ruff`, and `ty` pass.
+- [ ] Docs: Update `README.md` with Withings OAuth setup, `--days`, and measurement output behavior.
 
 ### [Phase 3: Update Garmin](20270101-p3-garmin.md)
 - [ ] Add `garminconnect` to `pyproject.toml` dependencies.
 - [ ] Red: Write unit tests in `tests/test_garmin.py` for token-first login, credential fallback, non-interactive MFA fail-fast, token JSON persistence, `add_body_composition()` upload mapping, and error handling.
 - [ ] Green: Implement `src/weightsync/garmin.py` and wire `garmin` destination into `src/weightsync/sync.py`.
-- [ ] Red & Green: Add sync tests in `tests/test_sync.py` for `sync garmin` and verify `pytest` and `ruff` pass.
+- [ ] Red & Green: Add sync tests in `tests/test_sync.py` for `sync garmin` and verify `pytest`, `ruff`, and `ty` pass.
+- [ ] Docs: Update `README.md` with Garmin sync, `GARMIN_TOKENS`, and non-interactive MFA behavior.
 
 ### [Phase 4: Update TrainerRoad](20270101-p4-trainerroad.md)
 - [ ] Red: Write unit tests in `tests/test_trainerroad.py` for login JSON POST with custom `User-Agent`, profile GET (`trainerroad-jsonformat: camel-case`), kg/lbs unit handling, skip-when-unchanged, PUT + read-back verification, and guaranteed logout.
 - [ ] Green: Implement `src/weightsync/trainerroad.py` using `httpx2` and wire `trainerroad` destination into `src/weightsync/sync.py`.
-- [ ] Red & Green: Add sync tests in `tests/test_sync.py` for `sync trainerroad` and verify `pytest` and `ruff` pass.
+- [ ] Red & Green: Add sync tests in `tests/test_sync.py` for `sync trainerroad` and verify `pytest`, `ruff`, and `ty` pass.
+- [ ] Docs: Update `README.md` with TrainerRoad sync and imperial/metric weight handling.
 
 ### [Phase 5: Update Zwift & Multi-Destination Sync](20270101-p5-zwift.md)
 - [ ] Red: Write unit tests in `tests/test_zwift.py` for `weight_in_grams()`, `ZwiftAuth` error redaction, profile GET and `rider_id` mismatch protection, skip-when-unchanged, no-retry PUT with `Source: zwift-web`, and post-PUT GET verification.
 - [ ] Green: Implement `src/weightsync/zwift.py` using `zdatafetch.auth.ZwiftAuth` and `httpx2`.
-- [ ] Red & Green: Add multi-destination orchestration tests in `tests/test_sync.py` (all destinations, subsets, `--dry-run`, partial-failure continuation, exit code propagation), complete `src/weightsync/sync.py`, and verify `pytest` and `ruff` pass.
+- [ ] Red & Green: Add multi-destination orchestration tests in `tests/test_sync.py` (all destinations, subsets, `--dry-run`, partial-failure continuation, exit code propagation), complete `src/weightsync/sync.py`, and verify `pytest`, `ruff`, and `ty` pass.
+- [ ] Docs: Update `README.md` with Zwift sync (`ZWIFT_RIDER_ID`), `--dry-run`, destination subsets, and exit codes.
 
 ### [Phase 6: GitHub Actions & Documentation](20270101-p6-github-actions.md)
 - [ ] Add `.github/workflows/ci.yml` and `.github/workflows/sync.yml`.
-- [ ] Update `README.md` with local keyring, GitHub Secrets, local `--github` testing, and CLI usage.
+- [ ] Docs: Update `README.md` with GitHub Actions workflow setup, triggers, and final accuracy review.
 
 ---
 
@@ -77,7 +83,7 @@ Dependencies:
 ## Phase Plans
 
 - **Phase 0 — Test Harness & Package Layout**: [20270101-p0-test-harness.md](20270101-p0-test-harness.md)
-  Move to `src/weightsync/`, configure `pytest` and `ruff`, establish passing CLI test baseline.
+  Move to `src/weightsync/`, configure `pytest`, `ruff`, and `ty`, establish passing CLI test baseline.
 - **Phase 1 — Credentials Management**: [20270101-p1-credentials.md](20270101-p1-credentials.md)
   `KeyringStore` (local keychain) and `EnvSecretStore` (GitHub Secrets), auto-detection via `GITHUB_ACTIONS=true`, `--github` / `--keychain` overrides, secret redaction, and `weightsync config`.
 - **Phase 2 — Fetch from Withings**: [20270101-p2-withings.md](20270101-p2-withings.md)
