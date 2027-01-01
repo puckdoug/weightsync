@@ -11,6 +11,7 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 - [x] Docs: Update `README.md` with setup, operation, security, and recovery.
 - [x] Red: Test twice-daily Central European scheduling and all three default destinations.
 - [x] Green: Schedule and document twice-daily sync.
+- [x] Docs: Add [GITHUB-SETUP.md](../../GITHUB-SETUP.md) with deployment, token handoff, and recovery steps, including public-log and Garmin duplicate risks.
 
 ## Token persistence
 

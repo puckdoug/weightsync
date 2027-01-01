@@ -59,6 +59,7 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 - [x] Docs: Update `README.md` with GitHub Actions workflow setup, triggers, and final accuracy review.
 - [x] Red: Test twice-daily Central European scheduling and all three default destinations.
 - [x] Green: Schedule and document twice-daily sync.
+- [x] Docs: Add [GITHUB-SETUP.md](../../GITHUB-SETUP.md) for deployment, credential handoff, and recovery.
 
 ---
 
