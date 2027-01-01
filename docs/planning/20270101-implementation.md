@@ -7,7 +7,7 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 
 ### [Phase 0: Test Harness & Package Layout](20270101-p0-test-harness.md)
 - [x] Configure `pytest`, `ruff`, and `ty` dev dependencies and `src/` package layout in `pyproject.toml`.
-- [ ] Red: Add baseline CLI tests in `tests/test_cli.py` covering existing flags and subcommands.
+- [x] Red: Add baseline CLI tests in `tests/test_cli.py` covering existing flags and subcommands.
 - [ ] Green: Move `weightsync.py` to `src/weightsync/cli.py` and `src/weightsync/__init__.py`; verify `uv run pytest`, `uv run ruff check`, and `uv run ty check` pass.
 
 ### [Phase 1: Credentials Management](20270101-p1-credentials.md)
