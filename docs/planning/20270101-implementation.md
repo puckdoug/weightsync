@@ -24,7 +24,7 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 - [x] Docs: Update `README.md` with `weightsync config --print` usage and examples.
 
 ### [Phase 2: Fetch from Withings (Display Only)](20270101-p2-withings.md)
-- [ ] Red: Write unit tests in `tests/test_withings.py` for `WeightMeasurement` parsing, height/BMI/hydration calculations, OAuth2 token refresh and persistence, rate-limit/transient retry on `getmeas`, no-retry on token rotation, and table formatting.
+- [x] Red: Write unit tests in `tests/test_withings.py` for `WeightMeasurement` parsing, height/BMI/hydration calculations, OAuth2 token refresh and persistence, rate-limit/transient retry on `getmeas`, no-retry on token rotation, and table formatting.
 - [ ] Green: Implement `src/weightsync/models.py` and `src/weightsync/withings.py` using `httpx2`.
 - [ ] Red: Write tests in `tests/test_cli.py` and `tests/test_sync.py` for `weightsync sync` fetching from Withings, `--days`, and printing measurements to stdout.
 - [ ] Green: Implement initial `src/weightsync/sync.py`, wire Withings fetch + display into `weightsync sync` and interactive OAuth setup into `weightsync config withings`; verify `pytest`, `ruff`, and `ty` pass.
