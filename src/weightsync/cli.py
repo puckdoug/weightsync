@@ -1,18 +1,30 @@
 import argparse
 import logging
 import sys
-from importlib.metadata import version
+
+from weightsync import __version__
 
 DESTINATIONS = ("garmin", "trainerroad", "zwift")
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="weightsync",
         description="Sync Withings weight measurements to Garmin, TrainerRoad, and Zwift.",
     )
-    parser.add_argument("-V", "--version", action="version", version=f"%(prog)s {version('weightsync')}")
-    parser.add_argument("-v", "--verbose", action="count", default=0, help="enable informational logging; use -vv for debug")
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
+    )
+    parser.add_argument(
+        "-v",
+        "--verbose",
+        action="count",
+        default=0,
+        help="enable informational logging; use -vv for debug",
+    )
     parser.add_argument("--debug", action="store_true", help="enable debug logging")
 
     commands = parser.add_subparsers(dest="command", required=True)
@@ -24,14 +36,22 @@ def main(argv: list[str] | None = None) -> int:
         choices=DESTINATIONS,
         help="destinations to sync (default: all)",
     )
+    return parser
 
-    args = parser.parse_args(argv)
+
+def configure_logging(verbose: int, debug: bool) -> int:
     level = logging.WARNING
-    if args.debug or args.verbose >= 2:
+    if debug or verbose >= 2:
         level = logging.DEBUG
-    elif args.verbose:
+    elif verbose:
         level = logging.INFO
-    logging.basicConfig(level=level)
+    logging.basicConfig(level=level, force=True)
+    return level
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    configure_logging(args.verbose, args.debug)
 
     if args.command == "sync":
         logging.info("Selected destinations: %s", ", ".join(args.destinations or DESTINATIONS))
