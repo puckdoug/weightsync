@@ -26,6 +26,8 @@ def test_help_flags(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None
         assert "--print" in out
     if argv in (["-h"], ["--help"], ["sync", "-h"]):
         assert "--dry-run" in out
+    if argv in (["-h"], ["--help"]):
+        assert "update all destinations" in out
 
 
 @pytest.mark.parametrize("flag", ["-V", "--version"])
