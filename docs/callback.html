@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WeightSync — Withings Authorization</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        max-width: 640px;
+        margin: 4rem auto;
+        padding: 0 1.25rem;
+        line-height: 1.5;
+      }
+      input {
+        width: 100%;
+        padding: 0.6rem;
+        font-family: monospace;
+        font-size: 0.95rem;
+        box-sizing: border-box;
+      }
+      button {
+        margin-top: 0.75rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .muted {
+        color: #555;
+        font-size: 0.9rem;
+      }
+      .error {
+        color: #b00020;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Withings Authorization</h1>
+    <p id="message" class="muted">
+      Copy the code below and paste it into <code>weightsync config withings</code> within 30 seconds.
+    </p>
+    <input id="code" type="text" readonly placeholder="No authorization code found in URL">
+    <button id="copy" type="button" disabled>Copy code</button>
+    <p id="state" class="muted"></p>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      const state = params.get("state");
+      const error = params.get("error");
+      const messageEl = document.getElementById("message");
+      const codeEl = document.getElementById("code");
+      const copyBtn = document.getElementById("copy");
+      const stateEl = document.getElementById("state");
+
+      if (error) {
+        messageEl.textContent = "Withings returned an error: " + error;
+        messageEl.className = "error";
+      } else if (code) {
+        codeEl.value = code;
+        copyBtn.disabled = false;
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(code);
+          } catch {
+            codeEl.select();
+            document.execCommand("copy");
+          }
+          copyBtn.textContent = "Copied";
+        });
+      }
+
+      if (state) {
+        stateEl.textContent = "State: " + state;
+      }
+    </script>
+  </body>
+</html>

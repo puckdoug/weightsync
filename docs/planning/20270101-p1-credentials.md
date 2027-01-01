@@ -27,6 +27,10 @@ Single keyring service name: `"weightsync"`.
 | `withings.client_id` | `WITHINGS_CLIENT_ID` | No | `withings` |
 | `withings.client_secret` | `WITHINGS_CLIENT_SECRET` | Yes | `withings` |
 | `withings.callback_url` | `WITHINGS_CALLBACK_URL` | No | `withings` |
+
+Registered Withings OAuth2 callback URL: `https://puckdoug.github.io/weightsync/callback.html` (served from [`docs/callback.html`](../callback.html) via GitHub Pages). Withings requires HTTPS on port 80/443 with no `localhost` or IP addresses and verifies the URL with an HTTP `HEAD` request.
+
+Withings API endpoint: `https://wbsapi.withings.net` (Public / EU Medical Cloud).
 | `withings.access_token` | `WITHINGS_ACCESS_TOKEN` | Yes | `withings` |
 | `withings.refresh_token` | `WITHINGS_REFRESH_TOKEN` | Yes | `withings` |
 | `withings.user_id` | `WITHINGS_USER_ID` | No | `withings` |
