@@ -2,7 +2,8 @@ import io
 from datetime import UTC, datetime
 
 from weightsync.credentials import CredentialError
-from weightsync.models import WeightMeasurement
+from weightsync.garmin import GarminError
+from weightsync.models import SyncResult, WeightMeasurement
 from weightsync.sync import run_sync
 from weightsync.withings import WithingsError
 
@@ -150,3 +151,67 @@ def test_run_sync_screen_destination_prints_table() -> None:
     assert status == 0
     assert "Date (UTC)" in out.getvalue()
     assert "75.40" in out.getvalue()
+
+
+def test_sync_garmin_only() -> None:
+    measurements = [
+        WeightMeasurement(
+            timestamp=datetime(2027, 1, 1, 7, 15, 0, tzinfo=UTC),
+            weight_kg=75.4,
+        )
+    ]
+    fake_client = FakeWithingsClient(measurements=measurements)
+    called_with: list[list[WeightMeasurement]] = []
+
+    def fake_garmin(_store: object, data: list[WeightMeasurement]) -> SyncResult:
+        called_with.append(list(data))
+        return SyncResult(
+            destination="garmin",
+            ok=True,
+            message="Uploaded 1 measurement(s)",
+            uploaded=1,
+        )
+
+    out = io.StringIO()
+    err = io.StringIO()
+    status = run_sync(
+        DummyStore(),
+        destinations=("garmin",),
+        days=7,
+        withings_factory=lambda _store: fake_client,
+        destination_handlers={"garmin": fake_garmin},
+        out=out,
+        err=err,
+    )
+
+    assert status == 0
+    assert called_with == [measurements]
+    assert "garmin: OK - Uploaded 1 measurement(s)" in out.getvalue()
+
+
+def test_sync_garmin_error_returns_nonzero() -> None:
+    measurements = [
+        WeightMeasurement(
+            timestamp=datetime(2027, 1, 1, 7, 15, 0, tzinfo=UTC),
+            weight_kg=75.4,
+        )
+    ]
+    fake_client = FakeWithingsClient(measurements=measurements)
+
+    def failing_garmin(_store: object, _data: list[WeightMeasurement]) -> SyncResult:
+        raise GarminError("Garmin login failed: bad credentials")
+
+    out = io.StringIO()
+    err = io.StringIO()
+    status = run_sync(
+        DummyStore(),
+        destinations=("garmin",),
+        days=7,
+        withings_factory=lambda _store: fake_client,
+        destination_handlers={"garmin": failing_garmin},
+        out=out,
+        err=err,
+    )
+
+    assert status == 1
+    assert "garmin: FAILED - Garmin login failed: bad credentials" in out.getvalue()
