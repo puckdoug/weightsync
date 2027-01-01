@@ -1,3 +1,5 @@
+import os
+import subprocess
 from pathlib import Path
 
 import yaml
@@ -33,8 +35,69 @@ def test_scheduled_sync_runs_twice_daily_in_central_europe() -> None:
 
     workflow = yaml.load(Path(".github/workflows/sync.yml").read_text(), Loader=yaml.BaseLoader)
     assert workflow["on"]["schedule"] == [
-        {"cron": "0 0,12 * * *", "timezone": "Europe/Berlin"},
+        {"cron": "15 6,22 * * *", "timezone": "Europe/Berlin"},
     ]
     step = workflow["jobs"]["sync"]["steps"][-1]
+    assert step["shell"] == "sh"
     assert step["env"]["INPUT_DESTINATIONS"] == "${{ inputs.destinations || '' }}"
     assert set(DEFAULT_HANDLERS) == {"garmin", "trainerroad", "zwift"}
+
+
+def test_sync_workflow_step_runs_under_posix_sh(tmp_path: Path) -> None:
+    workflow = yaml.load(Path(".github/workflows/sync.yml").read_text(), Loader=yaml.BaseLoader)
+    script = workflow["jobs"]["sync"]["steps"][-1]["run"]
+    uv = tmp_path / "uv"
+    args_file = tmp_path / "uv_args"
+    uv.write_text(f'#!/bin/sh\nprintf "%s\\n" "$@" > "{args_file}"\n', encoding="utf-8")
+    uv.chmod(0o755)
+    base_env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"}
+
+    # Scheduled run: empty INPUT_DESTINATIONS
+    res_empty = subprocess.run(
+        ["sh", "-c", script],
+        env={**base_env, "INPUT_DAYS": "7", "INPUT_DESTINATIONS": ""},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_empty.returncode == 0
+    assert args_file.read_text().splitlines() == [
+        "run",
+        "--locked",
+        "--no-dev",
+        "weightsync",
+        "sync",
+        "--days",
+        "7",
+    ]
+
+    # Explicit destinations
+    res_multi = subprocess.run(
+        ["sh", "-c", script],
+        env={**base_env, "INPUT_DAYS": "14", "INPUT_DESTINATIONS": "zwift trainerroad"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_multi.returncode == 0
+    assert args_file.read_text().splitlines() == [
+        "run",
+        "--locked",
+        "--no-dev",
+        "weightsync",
+        "sync",
+        "--days",
+        "14",
+        "zwift",
+        "trainerroad",
+    ]
+
+    # Rejects glob / invalid destination
+    res_bad = subprocess.run(
+        ["sh", "-c", script],
+        env={**base_env, "INPUT_DAYS": "7", "INPUT_DESTINATIONS": "*"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_bad.returncode == 2

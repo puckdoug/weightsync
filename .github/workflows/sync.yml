@@ -1,7 +1,7 @@
 name: Sync weight
 on:
   schedule:
-    - cron: '0 0,12 * * *'
+    - cron: '15 6,22 * * *'
       timezone: Europe/Berlin
   workflow_dispatch:
     inputs:
@@ -53,12 +53,17 @@ jobs:
           ZWIFT_RIDER_ID: ${{ secrets.ZWIFT_RIDER_ID }}
           INPUT_DAYS: ${{ inputs.days || '7' }}
           INPUT_DESTINATIONS: ${{ inputs.destinations || '' }}
-        shell: bash
+        shell: sh
         run: |
-          set -euo pipefail
-          [[ "$INPUT_DAYS" =~ ^[1-9][0-9]*$ ]] || { echo 'Invalid days' >&2; exit 2; }
-          read -r -a destinations <<< "$INPUT_DESTINATIONS"
-          for dest in "${destinations[@]}"; do
-            case "$dest" in garmin|trainerroad|zwift|screen) ;; *) echo 'Invalid destination' >&2; exit 2 ;; esac
+          set -euf
+          case "$INPUT_DAYS" in
+            ''|*[!0-9]*|0*) printf 'Invalid days\n' >&2; exit 2 ;;
+          esac
+          set --
+          for dest in $INPUT_DESTINATIONS; do
+            case "$dest" in
+              garmin|trainerroad|zwift|screen) set -- "$@" "$dest" ;;
+              *) printf 'Invalid destination\n' >&2; exit 2 ;;
+            esac
           done
-          uv run --locked --no-dev weightsync sync --days "$INPUT_DAYS" "${destinations[@]}"
+          uv run --locked --no-dev weightsync sync --days "$INPUT_DAYS" "$@"

@@ -1,6 +1,6 @@
 # GitHub Actions setup
 
-This guide deploys WeightSync to `puckdoug/weightsync`. The workflow runs on `main` at midnight and noon Central European time (`Europe/Berlin`, including daylight saving time). Each scheduled run targets Garmin, TrainerRoad, and Zwift.
+This guide deploys WeightSync to `puckdoug/weightsync`. The workflow runs on `main` at 06:15 and 22:15 Central European time (`Europe/Berlin`, including daylight saving time). Each scheduled run targets Garmin, TrainerRoad, and Zwift.
 
 ## Before enabling the workflow
 
