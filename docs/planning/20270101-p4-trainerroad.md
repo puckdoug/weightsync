@@ -4,7 +4,7 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 
 ## Checklist
 
-- [ ] Red: Write unit tests in `tests/test_trainerroad.py` for login JSON POST + custom `User-Agent`, profile GET (`trainerroad-jsonformat: camel-case`), metric vs imperial unit handling, skip-when-unchanged, PUT + read-back verification, and guaranteed logout.
+- [x] Red: Write unit tests in `tests/test_trainerroad.py` for login JSON POST + custom `User-Agent`, profile GET (`trainerroad-jsonformat: camel-case`), metric vs imperial unit handling, skip-when-unchanged, PUT + read-back verification, and guaranteed logout.
 - [ ] Green: Implement `src/weightsync/trainerroad.py` using `httpx2` and verify `tests/test_trainerroad.py` passes.
 - [ ] Red: Write sync tests in `tests/test_sync.py` for `weightsync sync trainerroad` (pushing latest measurement only).
 - [ ] Green: Wire `trainerroad` destination into `src/weightsync/sync.py`; verify `uv run pytest`, `uv run ruff check`, and `uv run ty check` pass.
