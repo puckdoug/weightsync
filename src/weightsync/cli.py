@@ -20,6 +20,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="weightsync",
         description="Sync Withings weight measurements to Garmin, TrainerRoad, and Zwift.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "examples:\n"
+            "  weightsync config                 configure credentials (or verify with --github)\n"
+            "  weightsync config --print         print stored credentials\n"
+            "  weightsync config --print garmin  print credentials for selected services\n"
+            "  weightsync sync                   sync all destinations\n"
+            "  weightsync sync zwift garmin      sync selected destinations"
+        ),
     )
     parser.add_argument(
         "-V",
@@ -49,7 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     commands = parser.add_subparsers(dest="command", required=True)
-    config = commands.add_parser("config", help="configure or verify credentials")
+    config = commands.add_parser("config", help="configure, verify, or print credentials")
     config.add_argument(
         "--print",
         dest="print_values",

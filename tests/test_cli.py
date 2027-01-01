@@ -20,7 +20,10 @@ def test_help_flags(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None
         main(argv)
 
     assert exc_info.value.code == 0
-    assert "usage:" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "usage:" in out
+    if argv in (["-h"], ["--help"], ["config", "--help"]):
+        assert "--print" in out
 
 
 @pytest.mark.parametrize("flag", ["-V", "--version"])
