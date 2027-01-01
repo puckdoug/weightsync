@@ -1,5 +1,6 @@
 import argparse
 import logging
+import os
 import sys
 
 import keyring
@@ -7,12 +8,14 @@ import keyring
 from weightsync import __version__
 from weightsync.credentials import (
     SERVICES,
+    CredentialError,
     CredentialStore,
     check_credentials,
     configure_keychain,
     print_credentials,
     resolve_store,
 )
+from weightsync.github_secrets import GitHubSecretUpdater
 from weightsync.sync import run_sync
 from weightsync.withings import (
     WithingsClient,
@@ -176,7 +179,29 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "sync":
-        return run_sync(store, args.destinations, days=args.days, dry_run=args.dry_run)
+        updater = None
+        try:
+            if store.name == "github":
+                token = os.environ.get("GH_SECRET_TOKEN", "")
+                environment = os.environ.get("WEIGHTSYNC_GITHUB_ENVIRONMENT", "")
+                repo = os.environ.get("GITHUB_REPOSITORY", "")
+                in_actions = os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+                if in_actions and not all((token, environment, repo)):
+                    raise CredentialError(
+                        "GitHub sync requires GH_SECRET_TOKEN, WEIGHTSYNC_GITHUB_ENVIRONMENT, "
+                        "and GITHUB_REPOSITORY to persist rotated tokens"
+                    )
+                if all((token, environment, repo)):
+                    updater = GitHubSecretUpdater(repo, environment, token)
+                    updater.prepare()
+                    store = resolve_store(force_github=True, secret_updater=updater)
+            return run_sync(store, args.destinations, days=args.days, dry_run=args.dry_run)
+        except CredentialError as exc:
+            print(f"weightsync: {exc}", file=sys.stderr)
+            return 1
+        finally:
+            if updater is not None:
+                updater.close()
 
     print(f"weightsync: {args.command} is not implemented yet.", file=sys.stderr)
     return 1

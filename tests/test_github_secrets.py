@@ -21,7 +21,9 @@ def test_environment_secret_update_encrypts_and_targets_environment() -> None:
             return httpx2.Response(200, json={"key": public, "key_id": "key-id"})
         payload = json.loads(request.content)
         assert payload["key_id"] == "key-id"
-        assert SealedBox(private).decrypt(base64.b64decode(payload["encrypted_value"])) == b"new-token"
+        assert (
+            SealedBox(private).decrypt(base64.b64decode(payload["encrypted_value"])) == b"new-token"
+        )
         return httpx2.Response(204)
 
     client = httpx2.Client(transport=httpx2.MockTransport(handle))
@@ -40,16 +42,28 @@ def test_persistence_failure_stops_before_using_new_access_token() -> None:
         calls.append(key)
         raise CredentialError("Could not persist rotated token")
 
-    store = EnvSecretStore(environ={
-        "WITHINGS_CLIENT_ID": "client", "WITHINGS_CLIENT_SECRET": "secret",
-        "WITHINGS_REFRESH_TOKEN": "old",
-    }, updater=updater)
+    store = EnvSecretStore(
+        environ={
+            "WITHINGS_CLIENT_ID": "client",
+            "WITHINGS_CLIENT_SECRET": "secret",
+            "WITHINGS_REFRESH_TOKEN": "old",
+        },
+        updater=updater,
+    )
 
     def handle(request: httpx2.Request) -> httpx2.Response:
         assert request.url.path == "/v2/oauth2"
-        return httpx2.Response(200, json={"status": 0, "body": {
-            "access_token": "new-access", "refresh_token": "new-refresh", "userid": "42",
-        }})
+        return httpx2.Response(
+            200,
+            json={
+                "status": 0,
+                "body": {
+                    "access_token": "new-access",
+                    "refresh_token": "new-refresh",
+                    "userid": "42",
+                },
+            },
+        )
 
     client = httpx2.Client(transport=httpx2.MockTransport(handle))
     with WithingsClient(store, client=client) as withings, pytest.raises(CredentialError):
@@ -70,9 +84,11 @@ def test_environment_store_only_persists_rotating_tokens() -> None:
 
 
 def test_github_api_errors_do_not_expose_tokens() -> None:
-    client = httpx2.Client(transport=httpx2.MockTransport(
-        lambda request: httpx2.Response(403, text="secret pat token")
-    ))
+    client = httpx2.Client(
+        transport=httpx2.MockTransport(
+            lambda request: httpx2.Response(403, text="secret pat token")
+        )
+    )
     updater = GitHubSecretUpdater("doug/repo", "weightsync", "secret-pat", client=client)
     with pytest.raises(CredentialError) as error:
         updater.prepare()

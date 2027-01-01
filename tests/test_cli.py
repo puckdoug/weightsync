@@ -122,6 +122,18 @@ def test_dry_run_cli_passes_selection_and_exit_status(monkeypatch: pytest.Monkey
     assert calls == [(["zwift"], 3, True)]
 
 
+def test_actions_sync_requires_token_persistence_before_fetch(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.delenv("GH_SECRET_TOKEN", raising=False)
+    monkeypatch.setattr(
+        "weightsync.cli.run_sync", lambda *args, **kwargs: pytest.fail("must not fetch")
+    )
+    assert main(["sync", "screen"]) == 1
+    assert "GH_SECRET_TOKEN" in capsys.readouterr().err
+
+
 def test_debug_limits_http_transport_logs(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in ("httpcore2", "httpx2"):
         monkeypatch.setattr(logging.getLogger(name), "level", logging.NOTSET)

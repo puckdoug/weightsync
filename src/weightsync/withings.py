@@ -261,8 +261,8 @@ class WithingsClient:
         return body
 
     def _save_tokens(self, body: dict[str, Any]) -> None:
-        self._store.set("withings.access_token", body["access_token"])
         self._store.set("withings.refresh_token", body["refresh_token"])
+        self._store.set("withings.access_token", body["access_token"])
         self._store.set("withings.user_id", str(body["userid"]))
 
     def exchange_code(self, auth_code: str) -> None:

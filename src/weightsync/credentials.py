@@ -180,14 +180,12 @@ class EnvSecretStore:
 
     def set(self, key: str, value: str) -> None:
         env_var = _require_spec(key).env_var
+        if env_var in {"WITHINGS_REFRESH_TOKEN", "GARMIN_TOKENS"}:
+            if self._updater is not None:
+                self._updater(env_var, value)
+            else:
+                logger.warning("Secret %s rotated during run; update it in GitHub Secrets", env_var)
         self._overlay[key] = value
-        if self._updater is not None:
-            self._updater(env_var, value)
-        else:
-            logger.warning(
-                "Secret %s rotated during run; update it in GitHub Secrets",
-                env_var,
-            )
 
     def delete(self, key: str) -> None:
         _require_spec(key)
