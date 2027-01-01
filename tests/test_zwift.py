@@ -7,7 +7,14 @@ import pytest
 
 from weightsync.credentials import EnvSecretStore
 from weightsync.models import WeightMeasurement
-from weightsync.zwift import PROFILE_URL, WRITE_URL, ZwiftError, sync_zwift, update_weight, weight_in_grams
+from weightsync.zwift import (
+    PROFILE_URL,
+    WRITE_URL,
+    ZwiftError,
+    sync_zwift,
+    update_weight,
+    weight_in_grams,
+)
 
 
 class FakeAuth:
@@ -54,8 +61,14 @@ def test_profile_id_mismatch_prevents_write() -> None:
 
     with pytest.raises(ZwiftError, match="profile"):
         update_weight(
-            "rider", "password", 123, 75, auth_factory=FakeAuth,
-            client_factory=lambda **kw: httpx2.Client(transport=httpx2.MockTransport(handler), **kw),
+            "rider",
+            "password",
+            123,
+            75,
+            auth_factory=FakeAuth,
+            client_factory=lambda **kw: httpx2.Client(
+                transport=httpx2.MockTransport(handler), **kw
+            ),
         )
     assert requests == ["GET"]
 
@@ -69,7 +82,11 @@ def test_matching_wrapped_profile_skips_write() -> None:
         return httpx2.Response(200, json={"data": {"id": "123", "weight": 75000}})
 
     updated = update_weight(
-        "rider", "password", 123, 75, auth_factory=FakeAuth,
+        "rider",
+        "password",
+        123,
+        75,
+        auth_factory=FakeAuth,
         client_factory=lambda **kw: httpx2.Client(transport=httpx2.MockTransport(handler), **kw),
     )
     assert updated is False
@@ -79,7 +96,8 @@ def test_matching_wrapped_profile_skips_write() -> None:
 @pytest.mark.parametrize("write_response", [200, 500, None])
 @pytest.mark.parametrize("verified_weight", [75000, 74000])
 def test_write_is_sent_once_and_always_verified(
-    write_response: int | None, verified_weight: int,
+    write_response: int | None,
+    verified_weight: int,
 ) -> None:
     calls: list[tuple[str, str]] = []
 
@@ -96,8 +114,14 @@ def test_write_is_sent_once_and_always_verified(
 
     def run() -> bool:
         return update_weight(
-            "rider", "password", 123, 75, auth_factory=FakeAuth,
-            client_factory=lambda **kw: httpx2.Client(transport=httpx2.MockTransport(handler), **kw),
+            "rider",
+            "password",
+            123,
+            75,
+            auth_factory=FakeAuth,
+            client_factory=lambda **kw: httpx2.Client(
+                transport=httpx2.MockTransport(handler), **kw
+            ),
         )
 
     if verified_weight == 75000:
@@ -118,16 +142,26 @@ def test_invalid_profile_prevents_write(profile: object) -> None:
 
     with pytest.raises(ZwiftError):
         update_weight(
-            "rider", "password", 123, 75, auth_factory=FakeAuth,
-            client_factory=lambda **kw: httpx2.Client(transport=httpx2.MockTransport(handler), **kw),
+            "rider",
+            "password",
+            123,
+            75,
+            auth_factory=FakeAuth,
+            client_factory=lambda **kw: httpx2.Client(
+                transport=httpx2.MockTransport(handler), **kw
+            ),
         )
     assert calls == ["GET"]
 
 
 def test_sync_zwift_uses_latest_measurement_and_credentials() -> None:
-    store = EnvSecretStore(environ={
-        "ZWIFT_USERNAME": "rider", "ZWIFT_PASSWORD": "password", "ZWIFT_RIDER_ID": "123",
-    })
+    store = EnvSecretStore(
+        environ={
+            "ZWIFT_USERNAME": "rider",
+            "ZWIFT_PASSWORD": "password",
+            "ZWIFT_RIDER_ID": "123",
+        }
+    )
     measurements = [
         WeightMeasurement(timestamp=datetime(2027, 1, 2, tzinfo=UTC), weight_kg=74.5),
         WeightMeasurement(timestamp=datetime(2027, 1, 1, tzinfo=UTC), weight_kg=75),
