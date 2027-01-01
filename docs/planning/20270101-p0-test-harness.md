@@ -4,15 +4,15 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 
 ## Checklist
 
-- [ ] Add `pytest`, `ruff`, and `src/` package configuration to `pyproject.toml` and sync `.venv`.
+- [x] Add `pytest`, `ruff`, `ty`, and `src/` package configuration to `pyproject.toml` and sync `.venv`.
 - [ ] Red: Write baseline CLI tests in `tests/test_cli.py` and confirm they fail before moving to `src/weightsync/`.
-- [ ] Green: Create `src/weightsync/__init__.py` and `src/weightsync/cli.py`, remove root `weightsync.py`, reinstall editable package, and verify `uv run pytest` and `uv run ruff check` pass.
+- [ ] Green: Create `src/weightsync/__init__.py` and `src/weightsync/cli.py`, remove root `weightsync.py`, reinstall editable package, and verify `uv run pytest`, `uv run ruff check`, and `uv run ty check` pass.
 
 ## Scope
 
 Establish a clean TDD baseline before implementing features:
 - Move from single module `weightsync.py` to `src/weightsync/` package layout.
-- Add `pytest` and `ruff` as dev dependencies.
+- Add `pytest`, `ruff`, and `ty` as dev dependencies.
 - Cover all existing CLI behavior with unit tests.
 
 ## File Changes
@@ -29,6 +29,7 @@ Establish a clean TDD baseline before implementing features:
   dev = [
       "pytest>=8.0",
       "ruff>=0.9",
+      "ty>=1.5.0",
   ]
   ```
 - Replace `[tool.setuptools]` with `src/` discovery:
@@ -93,6 +94,7 @@ __all__ = ["__version__"]
 uv sync --group dev
 uv run pytest
 uv run ruff check src tests
+uv run ty check src tests
 uv run weightsync --help
 uv run weightsync --version
 ```

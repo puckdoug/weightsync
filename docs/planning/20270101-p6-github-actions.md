@@ -19,7 +19,8 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
   2. `astral-sh/setup-uv` with Python `3.15`
   3. `uv sync --locked --group dev`
   4. `uv run ruff check src tests`
-  5. `uv run pytest`
+  5. `uv run ty check src tests`
+  6. `uv run pytest`
 
 ### `.github/workflows/sync.yml`
 - Triggers:
