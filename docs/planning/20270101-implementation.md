@@ -33,7 +33,7 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 
 ### [Phase 3: Update Garmin](20270101-p3-garmin.md)
 - [x] Add `garminconnect` to `pyproject.toml` dependencies.
-- [ ] Red: Write unit tests in `tests/test_garmin.py` for token-first login, credential fallback, non-interactive MFA fail-fast, token JSON persistence, `add_body_composition()` upload mapping, and error handling.
+- [x] Red: Write unit tests in `tests/test_garmin.py` for token-first login, credential fallback, non-interactive MFA fail-fast, token JSON persistence, `add_body_composition()` upload mapping, and error handling.
 - [ ] Green: Implement `src/weightsync/garmin.py` and wire `garmin` destination into `src/weightsync/sync.py`.
 - [ ] Red & Green: Add sync tests in `tests/test_sync.py` for `sync garmin` and verify `pytest`, `ruff`, and `ty` pass.
 - [ ] Docs: Update `README.md` with Garmin sync, `GARMIN_TOKENS`, and non-interactive MFA behavior.
