@@ -27,7 +27,7 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 - [x] Red: Write unit tests in `tests/test_withings.py` for `WeightMeasurement` parsing, height/BMI/hydration calculations, OAuth2 token refresh and persistence, rate-limit/transient retry on `getmeas`, no-retry on token rotation, and table formatting.
 - [x] Green: Implement `src/weightsync/models.py` and `src/weightsync/withings.py` using `httpx2`.
 - [x] Red: Write tests in `tests/test_cli.py` and `tests/test_sync.py` for `weightsync sync` fetching from Withings, `--days`, and printing measurements to stdout.
-- [ ] Green: Implement initial `src/weightsync/sync.py`, wire Withings fetch + display into `weightsync sync` and interactive OAuth setup into `weightsync config withings`; verify `pytest`, `ruff`, and `ty` pass.
+- [x] Green: Implement initial `src/weightsync/sync.py`, wire Withings fetch + display into `weightsync sync` and interactive OAuth setup into `weightsync config withings`; verify `pytest`, `ruff`, and `ty` pass.
 - [ ] Docs: Update `README.md` with Withings OAuth setup, `--days`, and measurement output behavior.
 
 ### [Phase 3: Update Garmin](20270101-p3-garmin.md)

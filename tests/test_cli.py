@@ -75,7 +75,7 @@ def test_sync_displays_withings_table(
     from weightsync.models import WeightMeasurement
 
     class FakeWithings:
-        def __enter__(self) -> "FakeWithings":
+        def __enter__(self) -> FakeWithings:
             return self
 
         def __exit__(self, *args: object) -> None:
@@ -128,7 +128,7 @@ def test_config_withings_runs_oauth_when_refresh_token_missing(
         def __init__(self, _store: object) -> None:
             pass
 
-        def __enter__(self) -> "FakeWithings":
+        def __enter__(self) -> FakeWithings:
             return self
 
         def __exit__(self, *args: object) -> None:

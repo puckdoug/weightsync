@@ -7,13 +7,31 @@ import keyring
 from weightsync import __version__
 from weightsync.credentials import (
     SERVICES,
+    CredentialStore,
     check_credentials,
     configure_keychain,
     print_credentials,
     resolve_store,
 )
+from weightsync.sync import run_sync
+from weightsync.withings import (
+    WithingsClient,
+    WithingsError,
+    build_authorize_url,
+    extract_auth_code,
+)
 
 DESTINATIONS = ("garmin", "trainerroad", "zwift")
+
+
+def _positive_int(raw: str) -> int:
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be a positive integer") from exc
+    if value <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return value
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -26,7 +44,8 @@ def build_parser() -> argparse.ArgumentParser:
             "  weightsync config                 configure credentials (or verify with --github)\n"
             "  weightsync config --print         print stored credentials\n"
             "  weightsync config --print garmin  print credentials for selected services\n"
-            "  weightsync sync                   sync all destinations\n"
+            "  weightsync sync                   fetch and display Withings measurements\n"
+            "  weightsync sync --days 14         fetch the last 14 days\n"
             "  weightsync sync zwift garmin      sync selected destinations"
         ),
     )
@@ -74,6 +93,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     sync = commands.add_parser("sync", help="sync weight measurements to selected destinations")
     sync.add_argument(
+        "--days",
+        type=_positive_int,
+        default=7,
+        help="days of Withings history to fetch (default: 7)",
+    )
+    sync.add_argument(
         "destinations",
         nargs="*",
         choices=DESTINATIONS,
@@ -92,6 +117,32 @@ def configure_logging(verbose: int, debug: bool) -> int:
     return level
 
 
+def _authorize_withings(store: CredentialStore) -> int:
+    client_id = store.get("withings.client_id")
+    callback_url = store.get("withings.callback_url")
+    if not client_id or not callback_url:
+        return 0
+
+    state = "weightsync"
+    url = build_authorize_url(client_id, callback_url, state=state)
+    print("\nAuthorize Withings in your browser (code expires in 30 seconds):")
+    print(f"  {url}")
+    raw = input("Authorization code or callback URL (blank to skip): ")
+    if not raw.strip():
+        return 0
+
+    try:
+        code = extract_auth_code(raw, expected_state=state)
+        with WithingsClient(store) as withings:
+            withings.exchange_code(code)
+    except WithingsError as exc:
+        print(f"weightsync: {exc}", file=sys.stderr)
+        return 1
+
+    print("withings: authorized")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     configure_logging(args.verbose, args.debug)
@@ -108,10 +159,16 @@ def main(argv: list[str] | None = None) -> int:
             return print_credentials(store, args.services)
         if store.name == "github":
             return check_credentials(store, args.services)
-        return configure_keychain(store, args.services)
+        status = configure_keychain(store, args.services)
+        if status != 0:
+            return status
+        selected = args.services or SERVICES
+        if "withings" in selected and store.get("withings.refresh_token") is None:
+            return _authorize_withings(store)
+        return 0
 
     if args.command == "sync":
-        logging.info("Selected destinations: %s", ", ".join(args.destinations or DESTINATIONS))
+        return run_sync(store, args.destinations, days=args.days)
 
     print(f"weightsync: {args.command} is not implemented yet.", file=sys.stderr)
     return 1
