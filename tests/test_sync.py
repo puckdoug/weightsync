@@ -6,6 +6,7 @@ from weightsync.credentials import CredentialError
 from weightsync.garmin import GarminError
 from weightsync.models import SyncResult, WeightMeasurement
 from weightsync.sync import run_sync
+from weightsync.trainerroad import TrainerRoadError
 from weightsync.withings import WithingsError
 
 
@@ -217,3 +218,56 @@ def test_sync_garmin_error_returns_nonzero() -> None:
 
     assert status == 1
     assert "garmin: FAILED - Garmin login failed: bad credentials" in out.getvalue()
+
+
+def test_sync_trainerroad_uses_latest_measurement() -> None:
+    measurements = [
+        WeightMeasurement(timestamp=datetime(2027, 1, 1, tzinfo=UTC), weight_kg=76.0),
+        WeightMeasurement(timestamp=datetime(2027, 1, 3, tzinfo=UTC), weight_kg=74.8),
+    ]
+    fake_client = FakeWithingsClient(measurements=measurements)
+    seen: list[list[WeightMeasurement]] = []
+
+    def fake_tr(_store: object, data: Sequence[WeightMeasurement]) -> SyncResult:
+        seen.append(list(data))
+        return SyncResult(
+            destination="trainerroad",
+            ok=True,
+            message="Updated weight to 74.80 kg",
+            uploaded=1,
+        )
+
+    out = io.StringIO()
+    status = run_sync(
+        DummyStore(),
+        destinations=("trainerroad",),
+        days=7,
+        withings_factory=lambda _store: fake_client,
+        destination_handlers={"trainerroad": fake_tr},
+        out=out,
+    )
+
+    assert status == 0
+    assert seen == [measurements]
+    assert "trainerroad: OK - Updated weight to 74.80 kg" in out.getvalue()
+
+
+def test_sync_trainerroad_error_isolated() -> None:
+    measurements = [WeightMeasurement(timestamp=datetime(2027, 1, 1, tzinfo=UTC), weight_kg=75.0)]
+    fake_client = FakeWithingsClient(measurements=measurements)
+
+    def failing_tr(_store: object, _data: Sequence[WeightMeasurement]) -> SyncResult:
+        raise TrainerRoadError("TrainerRoad login failed (HTTP 403)")
+
+    out = io.StringIO()
+    status = run_sync(
+        DummyStore(),
+        destinations=("trainerroad",),
+        days=7,
+        withings_factory=lambda _store: fake_client,
+        destination_handlers={"trainerroad": failing_tr},
+        out=out,
+    )
+
+    assert status == 1
+    assert "trainerroad: FAILED - TrainerRoad login failed (HTTP 403)" in out.getvalue()
