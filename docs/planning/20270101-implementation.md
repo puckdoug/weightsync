@@ -41,7 +41,7 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 ### [Phase 4: Update TrainerRoad](20270101-p4-trainerroad.md)
 - [x] Red: Write unit tests in `tests/test_trainerroad.py` for login JSON POST with custom `User-Agent`, profile GET (`trainerroad-jsonformat: camel-case`), kg/lbs unit handling, skip-when-unchanged, PUT + read-back verification, and guaranteed logout.
 - [x] Green: Implement `src/weightsync/trainerroad.py` using `httpx2` and wire `trainerroad` destination into `src/weightsync/sync.py`.
-- [ ] Red & Green: Add sync tests in `tests/test_sync.py` for `sync trainerroad` and verify `pytest`, `ruff`, and `ty` pass.
+- [x] Red & Green: Add sync tests in `tests/test_sync.py` for `sync trainerroad` and verify `pytest`, `ruff`, and `ty` pass.
 - [ ] Docs: Update `README.md` with TrainerRoad sync and imperial/metric weight handling.
 
 ### [Phase 5: Update Zwift & Multi-Destination Sync](20270101-p5-zwift.md)

@@ -7,6 +7,7 @@ from typing import Any, TextIO
 from weightsync.credentials import CredentialError, CredentialStore
 from weightsync.garmin import GarminError, sync_garmin
 from weightsync.models import SyncResult, WeightMeasurement
+from weightsync.trainerroad import TrainerRoadError, sync_trainerroad
 from weightsync.withings import WithingsClient, WithingsError, format_measurements
 
 logger = logging.getLogger(__name__)
@@ -15,6 +16,7 @@ type DestinationHandler = Callable[[CredentialStore, Sequence[WeightMeasurement]
 
 DEFAULT_HANDLERS: dict[str, DestinationHandler] = {
     "garmin": sync_garmin,
+    "trainerroad": sync_trainerroad,
 }
 
 
@@ -70,7 +72,7 @@ def run_sync(
             continue
         try:
             result = handler(store, measurements)
-        except (CredentialError, GarminError) as exc:
+        except (CredentialError, GarminError, TrainerRoadError) as exc:
             result = SyncResult(destination=dest, ok=False, message=str(exc))
         results.append(result)
         status = "OK" if result.ok else "FAILED"
