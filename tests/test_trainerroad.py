@@ -190,9 +190,11 @@ def test_update_weight_verification_mismatch_raises() -> None:
         return httpx2.Response(405)
 
     client = httpx2.Client(transport=httpx2.MockTransport(handler))
-    with TrainerRoadClient("puckdoug", "tr-pw", client=client) as tr:
-        with pytest.raises(TrainerRoadError, match="verify"):
-            tr.update_weight(75.0)
+    with (
+        TrainerRoadClient("puckdoug", "tr-pw", client=client) as tr,
+        pytest.raises(TrainerRoadError, match="verify"),
+    ):
+        tr.update_weight(75.0)
     assert get_count == 2
 
 
@@ -210,7 +212,10 @@ def test_context_manager_logs_out_even_on_exception() -> None:
         return httpx2.Response(500, text="boom")
 
     client = httpx2.Client(transport=httpx2.MockTransport(handler))
-    with pytest.raises(TrainerRoadError), TrainerRoadClient("puckdoug", "tr-pw", client=client) as tr:
+    with (
+        pytest.raises(TrainerRoadError),
+        TrainerRoadClient("puckdoug", "tr-pw", client=client) as tr,
+    ):
         tr.update_weight(75.0)
 
     assert logout_called is True
