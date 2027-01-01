@@ -8,7 +8,7 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 - [x] Green: Implement `src/weightsync/trainerroad.py` using `httpx2` and verify `tests/test_trainerroad.py` passes.
 - [x] Red: Write sync tests in `tests/test_sync.py` for `weightsync sync trainerroad` (pushing latest measurement only).
 - [x] Green: Wire `trainerroad` destination into `src/weightsync/sync.py`; verify `uv run pytest`, `uv run ruff check`, and `uv run ty check` pass.
-- [ ] Docs: Update `README.md` with TrainerRoad sync (`weightsync sync trainerroad`) and metric/imperial unit handling.
+- [x] Docs: Update `README.md` with TrainerRoad sync (`weightsync sync trainerroad`) and metric/imperial unit handling.
 
 ## Protocol Details
 

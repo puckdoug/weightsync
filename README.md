@@ -2,7 +2,7 @@
 
 WeightSync fetches weight measurements from Withings and sends them to Garmin, TrainerRoad, and Zwift. It is designed to run locally or unattended from GitHub Actions.
 
-This is a new implementation, not a port of the `withings-sync/load.sh` proof of concept. The CLI, package layout, test harness, credential management (`config`, keychain, and GitHub environment backends), Withings fetch/display, and Garmin upload are implemented; TrainerRoad, Zwift, and the GitHub Actions workflow are next.
+This is a new implementation, not a port of the `withings-sync/load.sh` proof of concept. The CLI, package layout, test harness, credential management (`config`, keychain, and GitHub environment backends), Withings fetch/display, Garmin upload, and TrainerRoad update are implemented; Zwift and the GitHub Actions workflow are next.
 
 ## Command line
 
@@ -13,15 +13,15 @@ With Python 3.15 or later and `uv`, run `uv run weightsync --help` from the repo
 | `weightsync config` | Prompt for and save credentials to the local system keyring (all services), or verify env vars in GitHub mode. |
 | `weightsync config garmin zwift` | Configure or verify only the listed services (`withings`, `garmin`, `trainerroad`, `zwift`). |
 | `weightsync config --print` | Print stored credentials for all services (or a subset, e.g. `weightsync config --print garmin`). |
-| `weightsync sync` | Fetch Withings weight measurements, display them, and upload to configured destinations (Garmin implemented; TrainerRoad and Zwift coming in Phases 4–5). |
+| `weightsync sync` | Fetch Withings weight measurements, display them, and upload to configured destinations (Garmin and TrainerRoad implemented; Zwift coming in Phase 5). |
 | `weightsync sync screen` | Explicitly fetch Withings weight measurements and print them to stdout. |
 | `weightsync sync --days 14` | Fetch the last 14 days of Withings measurements (default: `7`). |
 | `weightsync sync garmin` | Fetch Withings measurements and upload weight/body composition records to Garmin Connect. |
-| `weightsync sync trainerroad` | TrainerRoad upload not implemented yet (reports `SKIPPED`). |
+| `weightsync sync trainerroad` | Push the latest Withings weight to TrainerRoad. |
 | `weightsync sync zwift` | Zwift upload not implemented yet (reports `SKIPPED`). |
 | `weightsync sync zwift garmin` | Upload to Garmin; Zwift reports `SKIPPED`. |
 
-List any combination of `garmin`, `trainerroad`, `zwift`, and `screen` after `sync`. Until Phases 4–5 are implemented, TrainerRoad and Zwift print `SKIPPED - not implemented yet`.
+List any combination of `garmin`, `trainerroad`, `zwift`, and `screen` after `sync`. Until Phase 5 is implemented, Zwift prints `SKIPPED - not implemented yet`.
 
 Global options go before the command, for example `weightsync -vv --github config trainerroad`:
 
@@ -95,6 +95,15 @@ Garmin uploads use `garminconnect.Garmin.add_body_composition(...)` (no separate
 2. Run `uv run weightsync sync garmin` (or `uv run weightsync sync screen garmin`). On first login, Garmin tokens are saved to `garmin.tokens` and reused on later runs.
 3. If your Garmin account requires MFA, run once in an interactive terminal so tokens are saved. In non-interactive runs (for example GitHub Actions), WeightSync fails fast and instructs you to store `GARMIN_TOKENS`.
 4. To copy the token JSON into GitHub Secrets, run `uv run weightsync config --print garmin`.
+
+### TrainerRoad sync
+
+TrainerRoad updates only the **latest** weight measurement using TrainerRoad's web profile API (`trainerroad-jsonformat: camel-case`) and a `weightsync/<version>` `User-Agent` header:
+
+1. Run `uv run weightsync config trainerroad` to store `trainerroad.username` and `trainerroad.password`.
+2. Run `uv run weightsync sync trainerroad`.
+3. Metric profiles update `weightKg` rounded to 1 decimal place; imperial profiles (`Units: "mph"`) convert kg to lbs (`kg / 0.45359237`, rounded to 1 decimal place) before writing.
+4. Writes are skipped when the profile already matches (within `0.05`). After each PUT, WeightSync re-reads the profile to verify the update (tolerance `0.1`) and always logs out on exit.
 
 ## Project layout
 
