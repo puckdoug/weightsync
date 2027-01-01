@@ -9,6 +9,8 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 - [x] Red: Test CI and sync workflow structure.
 - [x] Green: Add scheduled/manual sync and CI workflows.
 - [x] Docs: Update `README.md` with setup, operation, security, and recovery.
+- [x] Red: Test twice-daily Central European scheduling and all three default destinations.
+- [ ] Green: Schedule and document twice-daily sync.
 
 ## Token persistence
 

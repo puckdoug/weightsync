@@ -57,6 +57,8 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 - [x] Red: Test CI and sync workflow structure.
 - [x] Add `.github/workflows/ci.yml` and `.github/workflows/sync.yml`.
 - [x] Docs: Update `README.md` with GitHub Actions workflow setup, triggers, and final accuracy review.
+- [x] Red: Test twice-daily Central European scheduling and all three default destinations.
+- [ ] Green: Schedule and document twice-daily sync.
 
 ---
 

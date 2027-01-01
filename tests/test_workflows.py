@@ -26,3 +26,15 @@ def test_sync_workflow_uses_environment_and_serializes_runs() -> None:
     assert step["env"]["WITHINGS_REFRESH_TOKEN"] == "${{ secrets.WITHINGS_REFRESH_TOKEN }}"
     assert step["env"]["GH_SECRET_TOKEN"] == "${{ secrets.GH_SECRET_TOKEN }}"
     assert "${{ inputs." not in step["run"]
+
+
+def test_scheduled_sync_runs_twice_daily_in_central_europe() -> None:
+    from weightsync.sync import DEFAULT_HANDLERS
+
+    workflow = yaml.load(Path(".github/workflows/sync.yml").read_text(), Loader=yaml.BaseLoader)
+    assert workflow["on"]["schedule"] == [
+        {"cron": "0 0,12 * * *", "timezone": "Europe/Berlin"},
+    ]
+    step = workflow["jobs"]["sync"]["steps"][-1]
+    assert step["env"]["INPUT_DESTINATIONS"] == "${{ inputs.destinations || '' }}"
+    assert set(DEFAULT_HANDLERS) == {"garmin", "trainerroad", "zwift"}
