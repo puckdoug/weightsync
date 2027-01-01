@@ -127,3 +127,26 @@ def test_run_sync_withings_api_error() -> None:
 
     assert status == 1
     assert "token expired" in err.getvalue()
+
+
+def test_run_sync_screen_destination_prints_table() -> None:
+    measurements = [
+        WeightMeasurement(
+            timestamp=datetime(2027, 1, 1, 7, 15, 0, tzinfo=UTC),
+            weight_kg=75.4,
+        )
+    ]
+    fake_client = FakeWithingsClient(measurements=measurements)
+    out = io.StringIO()
+
+    status = run_sync(
+        DummyStore(),
+        destinations=("screen",),
+        days=7,
+        withings_factory=lambda _store: fake_client,
+        out=out,
+    )
+
+    assert status == 0
+    assert "Date (UTC)" in out.getvalue()
+    assert "75.40" in out.getvalue()

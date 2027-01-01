@@ -29,6 +29,7 @@ Methodology: Strict Test-Driven Development (write failing tests first, then imp
 - [x] Red: Write tests in `tests/test_cli.py` and `tests/test_sync.py` for `weightsync sync` fetching from Withings, `--days`, and printing measurements to stdout.
 - [x] Green: Implement initial `src/weightsync/sync.py`, wire Withings fetch + display into `weightsync sync` and interactive OAuth setup into `weightsync config withings`; verify `pytest`, `ruff`, and `ty` pass.
 - [x] Docs: Update `README.md` with Withings OAuth setup, `--days`, and measurement output behavior.
+- [x] Add `screen` destination (`weightsync sync screen`) for explicit stdout output; update docs and tests.
 
 ### [Phase 3: Update Garmin](20270101-p3-garmin.md)
 - [ ] Add `garminconnect` to `pyproject.toml` dependencies.

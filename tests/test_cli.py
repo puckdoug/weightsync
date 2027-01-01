@@ -99,6 +99,11 @@ def test_sync_displays_withings_table(
     assert "Date (UTC)" in out
     assert "75.40" in out
 
+    assert main(["--github", "sync", "screen", "--days", "3"]) == 0
+    screen_out = capsys.readouterr().out
+    assert "Date (UTC)" in screen_out
+    assert "75.40" in screen_out
+
 
 @pytest.mark.parametrize("bad_days", ["0", "-1", "abc"])
 def test_sync_days_validation(bad_days: str) -> None:
@@ -279,6 +284,8 @@ def test_config_print_keychain_and_github_modes(
         (["sync", "zwift"], ["zwift"]),
         (["sync", "garmin"], ["garmin"]),
         (["sync", "zwift", "garmin"], ["zwift", "garmin"]),
+        (["sync", "screen"], ["screen"]),
+        (["sync", "screen", "garmin"], ["screen", "garmin"]),
         (["sync", *DESTINATIONS], list(DESTINATIONS)),
     ],
 )

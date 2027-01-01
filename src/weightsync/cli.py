@@ -21,7 +21,7 @@ from weightsync.withings import (
     extract_auth_code,
 )
 
-DESTINATIONS = ("garmin", "trainerroad", "zwift")
+DESTINATIONS = ("garmin", "trainerroad", "zwift", "screen")
 
 
 def _positive_int(raw: str) -> int:
@@ -45,6 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
             "  weightsync config --print         print stored credentials\n"
             "  weightsync config --print garmin  print credentials for selected services\n"
             "  weightsync sync                   fetch and display Withings measurements\n"
+            "  weightsync sync screen            explicitly output measurements to screen\n"
             "  weightsync sync --days 14         fetch the last 14 days\n"
             "  weightsync sync zwift garmin      sync selected destinations"
         ),

@@ -14,13 +14,14 @@ With Python 3.15 or later and `uv`, run `uv run weightsync --help` from the repo
 | `weightsync config garmin zwift` | Configure or verify only the listed services (`withings`, `garmin`, `trainerroad`, `zwift`). |
 | `weightsync config --print` | Print stored credentials for all services (or a subset, e.g. `weightsync config --print garmin`). |
 | `weightsync sync` | Fetch Withings weight measurements and display them (destination uploads coming in Phases 3–5). |
+| `weightsync sync screen` | Explicitly fetch Withings weight measurements and print them to stdout. |
 | `weightsync sync --days 14` | Fetch the last 14 days of Withings measurements (default: `7`). |
 | `weightsync sync trainerroad` | Fetch and display Withings data; TrainerRoad upload not implemented yet. |
 | `weightsync sync zwift` | Fetch and display Withings data; Zwift upload not implemented yet. |
 | `weightsync sync garmin` | Fetch and display Withings data; Garmin upload not implemented yet. |
 | `weightsync sync zwift garmin` | Fetch and display Withings data; uploads not implemented yet. |
 
-List any combination of `garmin`, `trainerroad`, and `zwift` after `sync`. Until Phases 3–5 are implemented, `sync` fetches from Withings and prints the measurement table to stdout.
+List any combination of `garmin`, `trainerroad`, `zwift`, and `screen` after `sync`. Until Phases 3–5 are implemented, `sync` fetches from Withings and prints the measurement table to stdout.
 
 Global options go before the command, for example `weightsync -vv --github config trainerroad`:
 
