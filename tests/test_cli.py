@@ -63,15 +63,90 @@ def test_verbosity_levels(argv: list[str], expected_level: int) -> None:
     assert configure_logging(args.verbose, args.debug) == expected_level
 
 
-@pytest.mark.parametrize("command", ["config", "sync"])
-def test_config_and_sync_placeholder_exit_1(
-    command: str,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    status = main([command])
+def test_sync_placeholder_exit_1(capsys: pytest.CaptureFixture[str]) -> None:
+    status = main(["sync"])
 
     assert status == 1
-    assert f"{command} is not implemented yet" in capsys.readouterr().err
+    assert "sync is not implemented yet" in capsys.readouterr().err
+
+
+def test_github_and_keychain_flags_mutually_exclusive(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(["--github", "--keychain", "config"])
+
+    assert exc_info.value.code == 2
+    assert "not allowed with argument" in capsys.readouterr().err
+
+
+def test_config_unknown_service_exits_2(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(["config", "strava"])
+
+    assert exc_info.value.code == 2
+    assert "invalid choice" in capsys.readouterr().err
+
+
+def test_config_github_mode_validates_env(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.delenv("TRAINERROAD_USERNAME", raising=False)
+    monkeypatch.delenv("TRAINERROAD_PASSWORD", raising=False)
+
+    assert main(["--github", "config", "trainerroad"]) == 1
+    missing_out = capsys.readouterr().out
+    assert "TRAINERROAD_USERNAME" in missing_out
+
+    monkeypatch.setenv("TRAINERROAD_USERNAME", "puckdoug")
+    monkeypatch.setenv("TRAINERROAD_PASSWORD", "super-secret-pw")
+
+    assert main(["--github", "config", "trainerroad"]) == 0
+    ok_out = capsys.readouterr().out
+    assert "trainerroad: OK" in ok_out
+    assert "super-secret-pw" not in ok_out
+
+
+def test_config_auto_detects_github_actions(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("TRAINERROAD_USERNAME", "puckdoug")
+    monkeypatch.setenv("TRAINERROAD_PASSWORD", "secret")
+
+    assert main(["config", "trainerroad"]) == 0
+    assert "trainerroad: OK" in capsys.readouterr().out
+
+
+def test_config_keychain_mode_prompts_for_selected_services(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    saved: dict[tuple[str, str], str] = {}
+
+    class FakeBackend:
+        def get_password(self, service: str, key: str) -> str | None:
+            return saved.get((service, key))
+
+        def set_password(self, service: str, key: str, value: str) -> None:
+            saved[(service, key)] = value
+
+        def delete_password(self, service: str, key: str) -> None:
+            saved.pop((service, key), None)
+
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr("weightsync.cli.keyring", FakeBackend())
+    monkeypatch.setattr("builtins.input", lambda _prompt: "puckdoug")
+    monkeypatch.setattr("weightsync.credentials.getpass", lambda _prompt: "tr-secret")
+
+    assert main(["--keychain", "config", "trainerroad"]) == 0
+    assert saved[("weightsync", "trainerroad.username")] == "puckdoug"
+    assert saved[("weightsync", "trainerroad.password")] == "tr-secret"
+    out = capsys.readouterr().out
+    assert "trainerroad: configured" in out
+    assert "tr-secret" not in out
 
 
 @pytest.mark.parametrize(

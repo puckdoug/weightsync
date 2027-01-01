@@ -6,7 +6,7 @@ Parent plan: [20270101-implementation.md](20270101-implementation.md)
 
 - [x] Red: Write unit tests in `tests/test_credentials.py` for store resolution (`GITHUB_ACTIONS`, `--github`, `--keychain`), `KeyringStore`, `EnvSecretStore`, typed credential loaders, and secret redaction.
 - [x] Green: Implement `src/weightsync/credentials.py` and verify `tests/test_credentials.py` passes.
-- [ ] Red: Write CLI tests in `tests/test_cli.py` for `--github`, `--keychain`, mutually exclusive flag rejection, and `weightsync config` (interactive local setup and `--github` validation mode).
+- [x] Red: Write CLI tests in `tests/test_cli.py` for `--github`, `--keychain`, mutually exclusive flag rejection, and `weightsync config` (interactive local setup and `--github` validation mode).
 - [ ] Green: Wire backend flags and `weightsync config` into `src/weightsync/cli.py`; verify `uv run pytest`, `uv run ruff check`, and `uv run ty check` pass.
 - [ ] Docs: Update `README.md` with credential auto-detection (`GITHUB_ACTIONS=true`), `--github`/`--keychain` flags, `weightsync config [service ...]`, keyring keys, env var names, and local `--github` testing.
 
