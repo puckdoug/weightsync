@@ -35,7 +35,7 @@ def test_scheduled_sync_runs_twice_daily_in_central_europe() -> None:
 
     workflow = yaml.load(Path(".github/workflows/sync.yml").read_text(), Loader=yaml.BaseLoader)
     assert workflow["on"]["schedule"] == [
-        {"cron": "15 6,22 * * *", "timezone": "Europe/Berlin"},
+        {"cron": "15 5,21 * * *"},
     ]
     step = workflow["jobs"]["sync"]["steps"][-1]
     assert step["shell"] == "sh"

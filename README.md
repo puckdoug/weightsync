@@ -122,7 +122,7 @@ Zwift uses an unofficial profile API, which may change without notice. Updates s
 
 See [GITHUB-SETUP.md](GITHUB-SETUP.md) for deployment, credential handoff, and recovery. **This public repository's Actions logs can expose weight measurements.** Repeated Garmin uploads may also create duplicates; review the guide before enabling the workflow.
 
-The sync workflow runs twice daily at 06:15 and 22:15 Central European time (`Europe/Berlin`, including daylight saving time), targeting Garmin, TrainerRoad, and Zwift. It can also be started from **Actions → Sync weight → Run workflow** on `main`. The optional inputs are `days` (default 7) and space-separated destinations (blank means all). CI runs tests, Ruff, and ty on pushes and pull requests.
+The sync workflow runs twice daily at 05:15 and 21:15 UTC (06:15 and 22:15 CET; 07:15 and 23:15 CEST), targeting Garmin, TrainerRoad, and Zwift. It can also be started from **Actions → Sync weight → Run workflow** on `main`. The optional inputs are `days` (default 7) and space-separated destinations (blank means all). CI runs tests, Ruff, and ty on pushes and pull requests.
 
 GitHub may delay or drop scheduled runs, especially at the start of the hour, and disables scheduled workflows in public repositories after 60 days without repository activity. Two scheduled attempts improve coverage but do not guarantee a daily sync; check Actions for failures.
 
